@@ -17,8 +17,8 @@ function ok(cond, name) { if (cond) { pass++; console.log('  ok - ' + name); } e
 function eq(a, b, name) { ok(JSON.stringify(a) === JSON.stringify(b), name + ' (got ' + JSON.stringify(a) + ')'); }
 
 console.log('== content completeness ==');
-ok(A.CARDS.length >= 96, 'at least 96 cards, got ' + A.CARDS.length);
-eq(A.APP_VERSION, '1.1.0', 'version 1.1.0');
+ok(A.CARDS.length >= 105, 'at least 105 cards, got ' + A.CARDS.length);
+eq(A.APP_VERSION, '1.2.0', 'version 1.2.0');
 const ids = new Set();
 for (const c of A.CARDS) {
   ok(!ids.has(c.id), 'unique id ' + c.id); ids.add(c.id);
@@ -29,13 +29,13 @@ const cats = {};
 for (const c of A.CARDS) cats[c.cat] = (cats[c.cat] || 0) + 1;
 for (const cat of ['daily','food','cleaning','care','health','rest','polite','emergency'])
   ok((cats[cat] || 0) >= 8, 'category ' + cat + ' >=8 cards, got ' + (cats[cat] || 0));
-for (const cat of ['clinic','pickup','festival','repair']) {
+for (const cat of ['clinic','pickup','festival','repair','market']) {
   ok((cats[cat] || 0) >= 6, 'scene pack ' + cat + ' >=6 cards, got ' + (cats[cat] || 0));
   const sc = A.CARDS.filter(c => c.cat === cat);
   ok(sc.filter(c => c.dir === 'helper').length * 3 >= sc.length, 'scene ' + cat + ' helper >=1/3');
   ok(sc.some(c => c.dir === 'employer') && sc.some(c => c.dir === 'both'), 'scene ' + cat + ' direction balance');
 }
-ok(A.CATS.length === 14, '14 category chips (all+8+4 scenes+custom), got ' + A.CATS.length);
+ok(A.CATS.length === 15, '15 category chips (all+8+5 scenes+custom), got ' + A.CATS.length);
 const dirCount = d => A.CARDS.filter(c => c.dir === d).length;
 ok(dirCount('helper') >= 30, 'helper-direction total >=30, got ' + dirCount('helper'));
 ok(dirCount('helper') + dirCount('both') > dirCount('employer'), 'helper+both outweigh employer-only');
@@ -56,6 +56,26 @@ for (const q of A.QUICK) {
 }
 for (const id of ['q-yes','q-no','q-understand','q-notunderstand','q-wait','q-repeat','q-write','q-slowly','q-thanks','q-sorry'])
   ok(qids.has(id), 'quick reply present ' + id);
+
+console.log('== jyutping ==');
+function cjkCount(t){ return (t.match(/[\u4e00-\u9fff]/g) || []).length; }
+for (const c of A.CARDS.concat(A.QUICK)) {
+  ok(!!c.jp, 'jyutping present ' + c.id);
+  const toks = c.jp.split(' ');
+  ok(toks.every(t => /^[a-z]+[1-6]$/.test(t) || /^[A-Za-z0-9]+$/.test(t)), 'jyutping tokens valid ' + c.id + ' ' + c.jp);
+  const jpToks = toks.filter(t => /^[a-z]+[1-6]$/.test(t)).length;
+  ok(jpToks === cjkCount(c.yue), 'jyutping aligns char-by-char ' + c.id + ' jp=' + jpToks + ' cjk=' + cjkCount(c.yue));
+}
+ok(A.filterCards(A.CARDS, {query:'m goi'}).length >= 1, 'jyutping search m goi (no tones)');
+ok(A.filterCards(A.CARDS, {query:'m4goi1'}).length >= 1, 'jyutping search m4goi1 (tones, no space)');
+ok(A.filterCards(A.CARDS, {query:'do ze'}).length >= 1, 'jyutping search do ze');
+eq(A.normJp('M4 Goi1!'), 'mgoi', 'normJp strips tones/punct');
+let nj=0; const makeIdJp = () => 'custom-jp-' + (++nj);
+const scJp = A.sanitizeCustom({yue:'唔該', jp:' m4 goi1 ', dir:'both'}, makeIdJp);
+eq(scJp.jp, 'm4 goi1', 'custom card keeps jyutping');
+const legacyCard = A.parseImport(JSON.stringify({app:'homehelper-talk-cards-hk',
+  customCards:[{id:'custom-old', yue:'你好', tl:'Kumusta', idn:'Halo', en:'Hello', dir:'both'}], favs:[]}), makeIdJp);
+eq(legacyCard.customCards[0].jp, '', 'legacy backup card without jp imports with empty jp');
 
 console.log('== i18n completeness ==');
 const langs = Object.keys(A.I18N);
@@ -130,11 +150,13 @@ ok(A.shouldCheckUpdate(1000, 1000 + 25*3600e3), 'recheck after a day');
 
 console.log('== official links / no ads ==');
 ok(A.OFFICIAL_LINKS.length >= 3, 'official links present');
-ok(A.OFFICIAL_LINKS.every(l => /^https?:\/\/(www\.)?(fdh\.labour|labour|immd)\.gov\.hk\//.test(l.url)), 'official links are gov.hk https');
+ok(A.OFFICIAL_LINKS.every(l => /^https?:\/\/(www\.)?(fdh\.labour|labour|immd)\.gov\.hk\//.test(l.url)), 'official links are gov.hk');
+ok(A.NGO_LINKS.length >= 4, 'ngo links present');
+ok(A.NGO_LINKS.every(l => /^https:\/\/(www\.)?(enrichhk\.org|migrants\.net|bethunehouse\.org|helpfordomesticworkers\.org)\//.test(l.url)), 'ngo links verified domains only');
 ok(!/adsbygoogle|googlesyndication|doubleclick/i.test(html), 'no ad network code');
-for (const marker of ['faceWrap','rotate(180deg)','data-speak-slow','0.6','quickScroll','stripBar','reportCardSel','clm.html'])
+for (const marker of ['faceWrap','rotate(180deg)','data-speak-slow','0.6','quickScroll','stripBar','reportCardSel','clm.html','swJyutping','swPrintJyutping','showJp','faceTopJp','ngoLinks','cfJp'])
   ok(html.includes(marker), 'page contains feature marker ' + marker);
-ok(!/https?:\/\/(?!www\.fdh\.labour|www\.labour|www\.immd|github\.com|matthewksc1219\.github\.io)/.test(html.replace(/<!--[\s\S]*?-->/g,'')), 'no third-party requests in page');
+ok(!/https?:\/\/(?!www\.fdh\.labour|www\.labour|www\.immd|github\.com|matthewksc1219\.github\.io|www\.enrichhk\.org|www\.migrants\.net|bethunehouse\.org|helpfordomesticworkers\.org)/.test(html.replace(/<!--[\s\S]*?-->/g,'')), 'no third-party requests beyond verified links');
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

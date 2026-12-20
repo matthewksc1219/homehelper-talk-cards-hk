@@ -70,6 +70,7 @@ body.contrast .chips button[aria-pressed="true"]{background:var(--accent2);color
 .card:hover{border-color:var(--accent)}
 .card .icon{font-size:2.4em;line-height:1.1}
 .card .yue{font-weight:800;font-size:1.12em;line-height:1.35}
+.card .jp{color:var(--accent);font-size:.95em;font-weight:600;line-height:1.4;overflow-wrap:anywhere;letter-spacing:.02em}
 .card .tl,.card .idn,.card .en{color:var(--muted);font-size:.92em;line-height:1.4;overflow-wrap:anywhere}
 .card .langtag{display:inline-block;font-size:.72em;font-weight:800;color:var(--accent);border:1px solid var(--accent);
   border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:2px}
@@ -107,6 +108,8 @@ nav.bottom button[aria-current="page"]{color:var(--accent);box-shadow:inset 0 3p
 .showcard .icon{font-size:5em;line-height:1.15}
 .showline{margin:18px 0;padding:16px;border-radius:16px;background:var(--surface2)}
 .showline .langtag{font-size:.8em;font-weight:800;color:var(--accent)}
+.showline .jp{font-size:1.15em;font-weight:700;color:var(--accent);line-height:1.45;overflow-wrap:anywhere;margin-top:4px}
+.facehalf .fjp{font-size:1.05em;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
 .showline .txt{font-size:1.9em;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
 .showline .speak{margin-top:10px}
 .speak{min-height:56px;border-radius:999px;border:2px solid var(--accent);background:var(--accent);
@@ -193,6 +196,7 @@ body.contrast .verify-badge{color:var(--accent2)}
   main{padding:0;max-width:none}
   .grid{grid-template-columns:repeat(3,1fr);gap:10px}
   .card{border:1.5px solid #333;break-inside:avoid;min-height:0}
+  body:not(.print-jp) .card .jp{display:none!important}
 }
 </style>
 </head>
@@ -202,7 +206,7 @@ body.contrast .verify-badge{color:var(--accent2)}
   <img src="assets/icon.svg" alt="" width="40" height="40">
   <div class="titlebox">
     <h1 data-i18n="appName">家傭溝通圖卡</h1>
-    <p class="subtitle">HomeHelper Talk Cards HK · <span id="verLabel">v1.1.0</span></p>
+    <p class="subtitle">HomeHelper Talk Cards HK · <span id="verLabel">v1.2.0</span></p>
   </div>
   <div class="headctl">
     <div class="seg" role="group" aria-label="Language / 語言">
@@ -278,6 +282,8 @@ body.contrast .verify-badge{color:var(--accent2)}
           <input type="text" id="cfIcon" maxlength="8" value="💬"></div>
         <div class="field"><label for="cfYue" data-i18n="cfYue">廣東話（繁體）</label>
           <input type="text" id="cfYue" required maxlength="120"></div>
+        <div class="field"><label for="cfJp" data-i18n="cfJp">粵語拼音 Jyutping（可選，例：nei5 hou2）</label>
+          <input type="text" id="cfJp" maxlength="200" autocomplete="off"></div>
         <div class="field"><label for="cfTl">Tagalog</label>
           <input type="text" id="cfTl" maxlength="160"></div>
         <div class="field"><label for="cfIdn">Bahasa Indonesia</label>
@@ -320,6 +326,9 @@ body.contrast .verify-badge{color:var(--accent2)}
           <option value="tl">Tagalog</option>
           <option value="idn">Bahasa Indonesia</option>
         </select></div>
+      <div class="switchrow"><div><div class="lab" data-i18n="showJyutping">顯示粵語拼音</div>
+        <div class="desc" data-i18n="showJyutpingDesc">廣東話句下面加 Jyutping 拼音連聲調，方便跟讀</div></div>
+        <button type="button" class="switch" id="swJyutping" role="switch" aria-checked="true"></button></div>
       <div class="switchrow"><div><div class="lab" data-i18n="bigFont">大字體</div>
         <div class="desc" data-i18n="bigFontDesc">成個介面字體放大</div></div>
         <button type="button" class="switch" id="swBigFont" role="switch" aria-checked="false"></button></div>
@@ -340,6 +349,9 @@ body.contrast .verify-badge{color:var(--accent2)}
     <div class="panel">
       <h3 data-i18n="setPrint">列印圖卡</h3>
       <p class="note" data-i18n="printNote">返去圖卡頁揀好分類，再撳列印，就可以印出嚟貼喺雪櫃門。</p>
+      <div class="switchrow"><div><div class="lab" data-i18n="printJyutping">列印包拼音</div>
+        <div class="desc" data-i18n="printJyutpingDesc">印出嚟嘅圖卡包唔包粵語拼音</div></div>
+        <button type="button" class="switch" id="swPrintJyutping" role="switch" aria-checked="true"></button></div>
       <div class="btnrow"><button type="button" class="btn primary" id="printBtn" data-i18n="printBtn">列印而家嘅圖卡</button></div>
     </div>
   </section>
@@ -360,6 +372,20 @@ body.contrast .verify-badge{color:var(--accent2)}
       <h3 data-i18n="officialTitle">官方資訊（以官方公布為準）</h3>
       <ul class="tight" id="officialLinks"></ul>
       <p class="note" data-i18n="officialNote">權益、合約、假期等問題，請以勞工處官方資料為準，本程式唔提供法律意見。</p>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="jpTitle">粵語拼音 Jyutping 點讀</h3>
+      <p data-i18n="jpBody">拼音寫喺廣東話句下面，尾數係聲調：1 高平、2 高升、3 中平、4 低降、5 低升、6 低平。例：你好 nei5 hou2、唔該 m4 goi1、多謝 do1 ze6。撳朗讀掣聽一次，再跟住慢慢讀。</p>
+      <p class="note" data-i18n="jpNote">拼音按香港粵語常用讀音核對；個別字有多個讀音，已經按句意揀咗最啱嘅一個。如發現讀音唔啱，可以用下面回報話我哋知。</p>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="ngoTitle">社區支援機構（以機構官網為準）</h3>
+      <ul class="tight" id="ngoLinks"></ul>
+      <p class="note" data-i18n="ngoNote">資料核實日期 2026-12-20。呢啲機構提供財務教育、權益支援、庇護轉介等服務；本程式只提供連結，唔提供法律意見。緊急情況請打 999。</p>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="trialTitle">真人試用小任務（自願）</h3>
+      <p data-i18n="trialBody">僱主同姐姐各試 5 分鐘：① 揀一張卡俾對方睇；② 撳朗讀同慢慢讀；③ 用面對面分屏傾一句；④ 用拼音搜尋（例：m goi）搵卡；⑤ 講一張你最想加嘅卡。回饋只問邊度唔明、邊句唔自然，唔收集對話內容，唔使留名。</p>
     </div>
     <div class="panel">
       <h3 data-i18n="verifyTitle">譯文核實</h3>
@@ -383,7 +409,7 @@ body.contrast .verify-badge{color:var(--accent2)}
       <h3 data-i18n="aboutOpen">開源</h3>
       <p><span data-i18n="aboutOpenBody">MIT 開源，免費，任何人都可以用。</span>
       <a href="https://github.com/matthewksc1219/homehelper-talk-cards-hk" target="_blank" rel="noopener">GitHub</a></p>
-      <p class="note"><span data-i18n="versionLabel">版本</span> <span id="verLabel2">1.1.0</span></p>
+      <p class="note"><span data-i18n="versionLabel">版本</span> <span id="verLabel2">1.2.0</span></p>
     </div>
   </section>
 </main>
@@ -394,6 +420,7 @@ body.contrast .verify-badge{color:var(--accent2)}
     <div id="showVerify"></div>
     <div class="showline"><span class="langtag">廣東話</span>
       <div class="txt" id="showYue"></div>
+      <div class="jp" id="showJp" lang="yue-Latn"></div>
       <div class="speakrow">
         <button type="button" class="speak" data-speak="yue">🔊 <span data-i18n="speak">讀出嚟</span></button>
         <button type="button" class="speak slow" data-speak-slow="yue">🐢 <span data-i18n="speakSlow">慢慢讀</span></button>
@@ -423,6 +450,7 @@ body.contrast .verify-badge{color:var(--accent2)}
       <div class="ficon" id="faceTopIcon" aria-hidden="true">💬</div>
       <div class="flang" id="faceTopLang">Tagalog</div>
       <div class="ftxt" id="faceTopTxt"></div>
+      <div class="fjp" id="faceTopJp" lang="yue-Latn"></div>
       <button type="button" class="speak" id="faceTopSpeak">🔊 <span data-i18n="speak">讀出嚟</span></button>
     </div>
     <div class="facemid">
@@ -435,6 +463,7 @@ body.contrast .verify-badge{color:var(--accent2)}
       <div class="ficon" id="faceBottomIcon" aria-hidden="true">💬</div>
       <div class="flang" id="faceBottomLang">廣東話</div>
       <div class="ftxt" id="faceBottomTxt"></div>
+      <div class="fjp" id="faceBottomJp" lang="yue-Latn"></div>
       <button type="button" class="speak" id="faceBottomSpeak">🔊 <span data-i18n="speak">讀出嚟</span></button>
     </div>
   </div>
@@ -455,124 +484,133 @@ body.contrast .verify-badge{color:var(--accent2)}
 <noscript><p style="padding:20px">請開啟 JavaScript 先用到圖卡。Please enable JavaScript.</p></noscript>
 <script id="app">
 'use strict';
-var APP_VERSION = '1.1.0';
+var APP_VERSION = '1.2.0';
 var CATS = [
   {id:'all', icon:'🌈'}, {id:'daily', icon:'🏠'}, {id:'food', icon:'🍚'},
   {id:'cleaning', icon:'🧹'}, {id:'care', icon:'🧸'}, {id:'health', icon:'🩺'},
   {id:'rest', icon:'🌿'}, {id:'polite', icon:'🙏'}, {id:'emergency', icon:'🚨'},
   {id:'clinic', icon:'🏥'}, {id:'pickup', icon:'🎒'}, {id:'festival', icon:'🎉'},
-  {id:'repair', icon:'🛠️'}, {id:'custom', icon:'✏️'}
+  {id:'repair', icon:'🛠️'}, {id:'market', icon:'🏪'}, {id:'custom', icon:'✏️'}
 ];
 var CARDS = [
-{id:"d01",cat:"daily",icon:"⏰",dir:"employer",yue:"麻煩你聽朝七點起身準備，好唔好？",tl:"Pakiusap, gumising ka bukas nang alas-siyete ng umaga para maghanda, okay ba?",idn:"Tolong bangun besok pukul tujuh pagi untuk bersiap, ya?",en:"Could you please wake up at seven tomorrow morning to get ready?"},
-{id:"d02",cat:"daily",icon:"🗓️",dir:"employer",yue:"今日嘅安排係咁，你慢慢做就得。",tl:"Ito ang plano ngayong araw; dahan-dahan lang sa paggawa.",idn:"Ini rencana hari ini; kerjakan dengan santai saja.",en:"This is today's plan; please take your time."},
-{id:"d03",cat:"daily",icon:"🚪",dir:"employer",yue:"出門之前，麻煩你幫手檢查門窗有冇關好。",tl:"Bago umalis, pakisuri kung nakasara nang mabuti ang mga pinto at bintana.",idn:"Sebelum pergi, tolong periksa apakah pintu dan jendela sudah tertutup rapat.",en:"Before leaving, please check that the doors and windows are properly closed."},
-{id:"d04",cat:"daily",icon:"🧺",dir:"employer",yue:"麻煩你今日幫手洗衫同晾衫。",tl:"Pakilaba at pakisampay ang mga damit ngayon.",idn:"Tolong cuci dan jemur pakaian hari ini.",en:"Please wash and hang up the laundry today."},
-{id:"d05",cat:"daily",icon:"📱",dir:"helper",yue:"我可唔可以同屋企人視像通話？",tl:"Maaari po ba akong makipag-video call sa pamilya ko?",idn:"Bolehkah saya melakukan panggilan video dengan keluarga saya?",en:"May I have a video call with my family?"},
-{id:"d06",cat:"daily",icon:"❓",dir:"helper",yue:"我唔係好明，可唔可以再講一次？",tl:"Hindi ko po masyadong naintindihan. Maaari niyo po bang ulitin?",idn:"Saya kurang paham. Bisakah diulang sekali lagi?",en:"I do not quite understand. Could you please say it again?"},
-{id:"d07",cat:"daily",icon:"🕐",dir:"helper",yue:"我做完呢樣嘢啦，下一樣做咩好？",tl:"Tapos ko na po ito. Ano po ang susunod kong gagawin?",idn:"Ini sudah selesai. Apa yang sebaiknya saya kerjakan berikutnya?",en:"I have finished this. What would you like me to do next?"},
-{id:"d08",cat:"daily",icon:"👋",dir:"both",yue:"早晨，今日瞓得好唔好？",tl:"Magandang umaga! Kumusta po ang tulog ninyo?",idn:"Selamat pagi! Bagaimana tidur Anda semalam?",en:"Good morning! Did you sleep well?"},
-{id:"d09",cat:"daily",icon:"🌙",dir:"both",yue:"夜晚啦，早啲休息，晚安。",tl:"Gabi na po; magpahinga na po kayo nang maaga. Magandang gabi.",idn:"Sudah malam; silakan istirahat lebih awal. Selamat malam.",en:"It is getting late; please rest early. Good night."},
-{id:"f01",cat:"food",icon:"🍚",dir:"employer",yue:"麻煩你今晚煮飯，少油少鹽就好。",tl:"Pakiluto ang hapunan ngayong gabi; kaunting mantika at asin lang, salamat.",idn:"Tolong masak makan malam ini dengan sedikit minyak dan garam.",en:"Please cook dinner tonight with just a little oil and salt."},
-{id:"f02",cat:"food",icon:"🥬",dir:"employer",yue:"麻煩你買啲新鮮蔬菜同生果返嚟。",tl:"Pakibili ng sariwang gulay at prutas.",idn:"Tolong belikan sayur dan buah segar.",en:"Please buy some fresh vegetables and fruit."},
-{id:"f03",cat:"food",icon:"🍽️",dir:"employer",yue:"一齊食飯啦，唔使等我哋。",tl:"Kumain ka na kasama namin; hindi mo kailangang hintayin kami.",idn:"Mari makan bersama kami; Anda tidak perlu menunggu kami.",en:"Please join us for the meal; you do not need to wait for us."},
-{id:"f04",cat:"food",icon:"🚫",dir:"employer",yue:"佢唔食得花生，麻煩你留意一下。",tl:"Hindi siya puwedeng kumain ng mani; pakibantayan ito, salamat.",idn:"Dia tidak boleh makan kacang; tolong perhatikan hal ini.",en:"He or she cannot eat peanuts, so please be careful about that."},
-{id:"f05",cat:"food",icon:"🍜",dir:"helper",yue:"我可唔可以煮啲家鄉菜一齊食？",tl:"Maaari po ba akong magluto ng pagkaing mula sa amin para pagsaluhan natin?",idn:"Bolehkah saya memasak masakan kampung halaman untuk kita makan bersama?",en:"May I cook a dish from my hometown for us to share?"},
-{id:"f06",cat:"food",icon:"🛒",dir:"helper",yue:"屋企冇米／油啦，需要買啲返嚟。",tl:"Wala na pong bigas/mantika sa bahay; kailangan pong bumili.",idn:"Beras/minyak di rumah sudah habis; kita perlu membelinya.",en:"We have run out of rice/oil at home and need to buy some."},
-{id:"f07",cat:"food",icon:"😋",dir:"helper",yue:"我肚餓啦，可唔可以食啲嘢先？",tl:"Nagugutom na po ako. Maaari po ba akong kumain muna?",idn:"Saya lapar. Bolehkah saya makan dulu?",en:"I am hungry. May I have something to eat first?"},
-{id:"f08",cat:"food",icon:"💧",dir:"both",yue:"飲多啲水，天氣好熱。",tl:"Uminom po kayo ng maraming tubig; mainit po ang panahon.",idn:"Minumlah air yang cukup; cuacanya panas.",en:"Please drink plenty of water; the weather is hot."},
-{id:"f09",cat:"food",icon:"🍎",dir:"both",yue:"你想食啲咩？我幫你整。",tl:"Ano po ang gusto ninyong kainin? Ipaghahanda ko po kayo.",idn:"Anda ingin makan apa? Saya siapkan untuk Anda.",en:"What would you like to eat? I will prepare it for you."},
-{id:"cl01",cat:"cleaning",icon:"🧹",dir:"employer",yue:"麻煩你今日吸塵同抹地。",tl:"Paki-vacuum at paki-mop ang sahig ngayon.",idn:"Tolong gunakan penyedot debu dan pel lantai hari ini.",en:"Please vacuum and mop the floor today."},
-{id:"cl02",cat:"cleaning",icon:"🛁",dir:"employer",yue:"麻煩你清潔洗手間，記得戴手套。",tl:"Pakilinisan ang banyo at magsuot ng guwantes.",idn:"Tolong bersihkan kamar mandi dan pakai sarung tangan.",en:"Please clean the bathroom and remember to wear gloves."},
-{id:"cl03",cat:"cleaning",icon:"🗑️",dir:"employer",yue:"麻煩你幫手倒垃圾，順便回收紙同膠樽。",tl:"Pakitapon ang basura at paki-recycle ang papel at mga bote ng plastik.",idn:"Tolong buang sampah dan daur ulang kertas serta botol plastik.",en:"Please take out the rubbish and recycle the paper and plastic bottles."},
-{id:"cl04",cat:"cleaning",icon:"🪟",dir:"employer",yue:"窗有啲污糟，麻煩你得閒先抹，唔使急。",tl:"Medyo marumi ang mga bintana; pakipunasan kapag may oras ka, huwag magmadali.",idn:"Jendelanya agak kotor; tolong lap saat ada waktu, tidak perlu terburu-buru.",en:"The windows are a bit dirty; please wipe them when you have time, no rush."},
-{id:"cl05",cat:"cleaning",icon:"🧴",dir:"helper",yue:"清潔劑用完啦，可唔可以買支新嘅？",tl:"Naubos na po ang panlinis. Maaari po ba tayong bumili ng bago?",idn:"Cairan pembersih sudah habis. Bisakah kita membeli yang baru?",en:"The cleaning liquid has run out. Could we buy a new one?"},
-{id:"cl06",cat:"cleaning",icon:"🧤",dir:"helper",yue:"我可唔可以要一對新手套？",tl:"Maaari po ba akong humingi ng bagong pares ng guwantes?",idn:"Bolehkah saya minta sepasang sarung tangan baru?",en:"May I have a new pair of gloves?"},
-{id:"cl07",cat:"cleaning",icon:"🪣",dir:"helper",yue:"地板仲濕，小心跣親。",tl:"Basa pa po ang sahig; mag-ingat po kayong madulas.",idn:"Lantainya masih basah; hati-hati agar tidak terpeleset.",en:"The floor is still wet; please be careful not to slip."},
-{id:"cl08",cat:"cleaning",icon:"🧼",dir:"both",yue:"一齊保持屋企乾淨舒服。",tl:"Panatilihin po nating malinis at komportable ang bahay.",idn:"Mari kita jaga rumah tetap bersih dan nyaman.",en:"Let us keep the home clean and comfortable together."},
-{id:"cl09",cat:"cleaning",icon:"🌬️",dir:"both",yue:"開窗透下氣，屋企會舒服啲。",tl:"Buksan po natin ang bintana para makapasok ang sariwang hangin; mas magiging komportable ang bahay.",idn:"Mari buka jendela agar udara segar masuk; rumah akan terasa lebih nyaman.",en:"Let us open the windows for fresh air; the home will feel more comfortable."},
-{id:"ca01",cat:"care",icon:"👵",dir:"employer",yue:"麻煩你陪婆婆慢慢行，唔好急。",tl:"Pakisamahan si Lola sa paglalakad nang dahan-dahan; huwag magmadali.",idn:"Tolong temani Nenek berjalan perlahan; jangan terburu-buru.",en:"Please walk slowly with Grandma; there is no need to hurry."},
-{id:"ca02",cat:"care",icon:"🧒",dir:"employer",yue:"麻煩你接小朋友放學，拖住佢隻手過馬路。",tl:"Pakisundo ang bata sa paaralan at hawakan ang kamay niya habang tumatawid.",idn:"Tolong jemput anak dari sekolah dan pegang tangannya saat menyeberang jalan.",en:"Please pick up the child from school and hold their hand when crossing the road."},
-{id:"ca03",cat:"care",icon:"💊",dir:"employer",yue:"麻煩你提醒爺爺食藥，飲埋杯水。",tl:"Pakiusap, ipaalala kay Lolo na inumin ang gamot niya kasama ng isang basong tubig.",idn:"Tolong ingatkan Kakek untuk minum obat dengan segelas air.",en:"Please remind Grandpa to take his medicine with a glass of water."},
-{id:"ca04",cat:"care",icon:"📖",dir:"employer",yue:"麻煩你同小朋友睇陣圖書，講個故事俾佢聽。",tl:"Pakibasa ng libro kasama ang bata at kuwentuhan siya.",idn:"Tolong bacakan buku bersama anak dan ceritakan sebuah kisah untuknya.",en:"Please read a book with the child and tell them a story."},
-{id:"ca05",cat:"care",icon:"👶",dir:"helper",yue:"BB喊得好犀利，我抱住佢安撫緊。",tl:"Malakas po ang iyak ng sanggol; karga ko po siya at pinapakalma ko po siya.",idn:"Bayinya menangis keras; saya sedang menggendong dan menenangkannya.",en:"The baby is crying a lot; I am holding and soothing them."},
-{id:"ca06",cat:"care",icon:"🌡️",dir:"helper",yue:"小朋友好似發燒，可唔可以幫手睇下？",tl:"Parang may lagnat po ang bata. Maaari niyo po ba siyang tingnan?",idn:"Anak sepertinya demam. Bisakah Anda memeriksanya?",en:"The child seems to have a fever. Could you please take a look?"},
-{id:"ca07",cat:"care",icon:"🦽",dir:"helper",yue:"婆婆今日行得慢啲，我會扶住佢。",tl:"Mas mabagal po maglakad si Lola ngayon; aalalayan ko po siya.",idn:"Nenek berjalan lebih lambat hari ini; saya akan menopangnya.",en:"Grandma is walking more slowly today; I will support her."},
-{id:"ca08",cat:"care",icon:"🤗",dir:"both",yue:"慢慢嚟，我陪住你，唔使驚。",tl:"Dahan-dahan lang po; kasama ninyo ako, huwag po kayong matakot.",idn:"Pelan-pelan saja; saya menemani Anda, tidak perlu takut.",en:"Take it slowly; I am here with you, so there is no need to be afraid."},
-{id:"ca09",cat:"care",icon:"🎨",dir:"both",yue:"一齊玩陣，開心下啦。",tl:"Maglaro po tayo sandali at magsaya.",idn:"Mari bermain sebentar dan bersenang-senang.",en:"Let us play together for a while and have some fun."},
-{id:"h01",cat:"health",icon:"🤒",dir:"employer",yue:"你唔舒服就休息下，唔使勉強做嘢。",tl:"Kung masama ang pakiramdam mo, magpahinga ka muna; huwag mong piliting magtrabaho.",idn:"Jika Anda merasa tidak enak badan, beristirahatlah dulu; jangan memaksakan diri bekerja.",en:"If you feel unwell, please rest first; do not force yourself to work."},
-{id:"h02",cat:"health",icon:"🏥",dir:"employer",yue:"我陪你去睇醫生，好唔好？",tl:"Sasamahan kitang magpatingin sa doktor, okay ba?",idn:"Saya akan menemani Anda periksa ke dokter, ya?",en:"I will go with you to see a doctor, okay?"},
-{id:"h03",cat:"health",icon:"💧",dir:"employer",yue:"你飲啲水，坐低休息陣。",tl:"Uminom ka ng tubig at umupo muna para magpahinga.",idn:"Minumlah air dan duduklah untuk beristirahat sebentar.",en:"Please drink some water and sit down to rest for a while."},
-{id:"h04",cat:"health",icon:"🩹",dir:"employer",yue:"你隻手有冇整親？要唔要膠布？",tl:"Nasugatan ba ang kamay mo? Kailangan mo ba ng band-aid?",idn:"Apakah tangan Anda terluka? Apakah Anda memerlukan plester luka?",en:"Did you hurt your hand? Do you need a plaster?"},
-{id:"emg-sick",cat:"health",icon:"🤕",dir:"helper",yue:"我唔舒服，頭好痛，可唔可以休息下？",tl:"Masama po ang pakiramdam ko at masakit ang ulo ko. Maaari po ba akong magpahinga muna?",idn:"Saya merasa tidak enak badan dan kepala saya sakit. Bolehkah saya beristirahat sebentar?",en:"I feel unwell and have a headache. May I rest for a while?"},
-{id:"h06",cat:"health",icon:"🏥",dir:"helper",yue:"我想去睇醫生，可唔可以幫我預約？",tl:"Gusto ko pong magpatingin sa doktor. Maaari niyo po ba akong tulungang magpa-appointment?",idn:"Saya ingin periksa ke dokter. Bisakah Anda membantu saya membuat janji?",en:"I would like to see a doctor. Could you please help me make an appointment?"},
-{id:"h07",cat:"health",icon:"💊",dir:"helper",yue:"我要食藥，可唔可以俾杯水我？",tl:"Kailangan ko pong inumin ang gamot ko. Maaari niyo po ba akong bigyan ng isang basong tubig?",idn:"Saya perlu minum obat. Bisakah Anda memberi saya segelas air?",en:"I need to take my medicine. Could you please give me a glass of water?"},
-{id:"h08",cat:"health",icon:"😷",dir:"both",yue:"咳得犀利就戴口罩，保護大家。",tl:"Kung malakas ang ubo, magsuot po ng mask para maprotektahan ang lahat.",idn:"Jika batuknya parah, pakailah masker untuk melindungi semua orang.",en:"If the cough is bad, please wear a mask to protect everyone."},
-{id:"h09",cat:"health",icon:"🧘",dir:"both",yue:"深呼吸，慢慢放鬆，唔使急。",tl:"Huminga po nang malalim at dahan-dahang mag-relax; huwag pong magmadali.",idn:"Tarik napas dalam-dalam dan rileks perlahan; tidak perlu terburu-buru.",en:"Take a deep breath and relax slowly; there is no need to hurry."},
-{id:"r01",cat:"rest",icon:"🌴",dir:"employer",yue:"今日係你嘅休息日，好好享受，唔使做嘢。",tl:"Araw ng pahinga mo ngayon; mag-enjoy ka at hindi mo kailangang magtrabaho.",idn:"Hari ini hari libur Anda; nikmatilah dan Anda tidak perlu bekerja.",en:"Today is your rest day; please enjoy it and you do not need to work."},
-{id:"r02",cat:"rest",icon:"🛌",dir:"employer",yue:"你攰就去瞓陣，屋企嘢我嚟做。",tl:"Kung pagod ka, matulog ka muna; ako na ang bahala sa gawaing-bahay.",idn:"Jika Anda lelah, tidurlah dulu; biar saya yang mengurus pekerjaan rumah.",en:"If you are tired, please have a nap; I will take care of the housework."},
-{id:"r03",cat:"rest",icon:"🎉",dir:"employer",yue:"祝你假期愉快，玩得開心啲！",tl:"Maligayang bakasyon! Mag-enjoy ka!",idn:"Selamat berlibur! Semoga menyenangkan!",en:"Happy holiday! Have a wonderful time!"},
-{id:"r04",cat:"rest",icon:"📅",dir:"employer",yue:"下星期嘅休息日，你想邊日放？",tl:"Sa susunod na linggo, aling araw mo gustong magpahinga?",idn:"Minggu depan, Anda ingin libur pada hari apa?",en:"Which day would you like as your rest day next week?"},
-{id:"emg-rest",cat:"rest",icon:"😴",dir:"helper",yue:"我好攰，可唔可以休息一陣？",tl:"Pagod na pagod po ako. Maaari po ba akong magpahinga sandali?",idn:"Saya sangat lelah. Bolehkah saya beristirahat sebentar?",en:"I am very tired. May I rest for a while?"},
-{id:"r06",cat:"rest",icon:"🏖️",dir:"helper",yue:"我想喺休息日出去見朋友。",tl:"Gusto ko pong lumabas at makipagkita sa mga kaibigan sa araw ng pahinga ko.",idn:"Saya ingin pergi bertemu teman pada hari libur saya.",en:"I would like to go out and meet my friends on my rest day."},
-{id:"r07",cat:"rest",icon:"📞",dir:"helper",yue:"我好掛住屋企人，想打電話俾佢哋。",tl:"Miss na miss ko na po ang pamilya ko; gusto ko po silang tawagan.",idn:"Saya sangat merindukan keluarga saya; saya ingin menelepon mereka.",en:"I miss my family very much and would like to call them."},
-{id:"r08",cat:"rest",icon:"☕",dir:"both",yue:"飲杯茶，坐低傾下偈啦。",tl:"Magtsaa po tayo, umupo, at magkuwentuhan sandali.",idn:"Mari minum teh, duduk, dan mengobrol sebentar.",en:"Let us have a cup of tea, sit down, and chat for a while."},
-{id:"r09",cat:"rest",icon:"🌅",dir:"both",yue:"今日辛苦晒，早啲休息啦。",tl:"Salamat po sa inyong pagsisikap ngayong araw; magpahinga na po kayo nang maaga.",idn:"Terima kasih atas kerja keras hari ini; silakan istirahat lebih awal.",en:"Thank you for your hard work today; please rest early."},
-{id:"p01",cat:"polite",icon:"🙏",dir:"employer",yue:"唔該晒你，幫咗我哋好多。",tl:"Maraming salamat sa iyo; malaki ang naitulong mo sa amin.",idn:"Terima kasih banyak; Anda sangat membantu kami.",en:"Thank you so much; you have helped us a lot."},
-{id:"p02",cat:"polite",icon:"🌸",dir:"employer",yue:"你做得好好，我哋好欣賞你。",tl:"Napakaganda ng trabaho mo; lubos ka naming pinahahalagahan.",idn:"Pekerjaan Anda sangat baik; kami sangat menghargai Anda.",en:"You have done a wonderful job; we really appreciate you."},
-{id:"p03",cat:"polite",icon:"🎁",dir:"employer",yue:"呢份小禮物送俾你，希望你鍾意。",tl:"Para sa iyo ang munting regalong ito; sana ay magustuhan mo.",idn:"Hadiah kecil ini untuk Anda; semoga Anda menyukainya.",en:"This small gift is for you; I hope you like it."},
-{id:"p04",cat:"polite",icon:"😊",dir:"employer",yue:"唔好意思，麻煩到你啦。",tl:"Pasensya na sa abala; salamat sa tulong mo.",idn:"Maaf telah merepotkan Anda; terima kasih atas bantuannya.",en:"Sorry for the trouble, and thank you for your help."},
-{id:"p05",cat:"polite",icon:"🙏",dir:"helper",yue:"唔該晒你咁照顧我。",tl:"Maraming salamat po sa pag-aalaga ninyo sa akin.",idn:"Terima kasih banyak atas perhatian dan kepedulian Anda kepada saya.",en:"Thank you so much for taking such good care of me."},
-{id:"p06",cat:"polite",icon:"🌼",dir:"helper",yue:"對唔住，我唔小心整錯咗，我會小心啲。",tl:"Pasensya na po; hindi ko po sinasadyang magkamali. Mag-iingat na po ako.",idn:"Maaf, saya tidak sengaja membuat kesalahan. Saya akan lebih berhati-hati.",en:"I am sorry; I made a mistake by accident. I will be more careful."},
-{id:"p07",cat:"polite",icon:"🎂",dir:"helper",yue:"祝你生日快樂，身體健康！",tl:"Maligayang kaarawan po! Nawa ay manatili kayong malusog!",idn:"Selamat ulang tahun! Semoga Anda selalu sehat!",en:"Happy birthday! Wishing you good health!"},
-{id:"p08",cat:"polite",icon:"🤝",dir:"both",yue:"互相尊重，互相幫忙，一齊開心生活。",tl:"Maggalangan at magtulungan po tayo, at mamuhay nang masaya nang magkasama.",idn:"Mari saling menghormati dan membantu, serta hidup bahagia bersama.",en:"Let us respect and help each other, and live happily together."},
-{id:"p09",cat:"polite",icon:"💐",dir:"both",yue:"多謝你嘅付出，我哋記喺心入面。",tl:"Salamat po sa inyong pagsisikap; pinahahalagahan po namin ito.",idn:"Terima kasih atas usaha Anda; kami sangat menghargainya.",en:"Thank you for all your effort; we truly appreciate it."},
-{id:"emg-999",cat:"emergency",icon:"🚨",dir:"both",yue:"快啲打999求助！",tl:"Tumawag po agad sa 999 para humingi ng tulong!",idn:"Segera telepon 999 untuk meminta bantuan!",en:"Call 999 for help right away!"},
-{id:"e02",cat:"emergency",icon:"🔥",dir:"both",yue:"火警呀！快啲離開，唔好搭升降機！",tl:"May sunog po! Lumabas po agad at huwag gumamit ng elevator!",idn:"Ada kebakaran! Segera keluar dan jangan gunakan lift!",en:"There is a fire! Leave right away and do not use the lift!"},
-{id:"e03",cat:"emergency",icon:"💧",dir:"helper",yue:"廚房漏水好犀利，快啲嚟睇下！",tl:"Malakas po ang tagas ng tubig sa kusina; pakitingnan po agad!",idn:"Kebocoran air di dapur sangat parah; tolong segera periksa!",en:"There is a serious water leak in the kitchen; please come and look right away!"},
-{id:"e04",cat:"emergency",icon:"🧒",dir:"helper",yue:"我唔見咗小朋友，快啲幫手搵！",tl:"Hindi ko po makita ang bata; pakitulungan po ninyo akong hanapin siya agad!",idn:"Saya tidak dapat menemukan anak itu; tolong bantu saya mencarinya segera!",en:"I cannot find the child; please help me look for them right away!"},
-{id:"e05",cat:"emergency",icon:"🤒",dir:"helper",yue:"婆婆唔舒服暈咗，快啲叫救護車！",tl:"Nahimatay po si Lola dahil masama ang pakiramdam niya; tumawag po agad ng ambulansya!",idn:"Nenek pingsan karena merasa tidak enak badan; segera panggil ambulans!",en:"Grandma has fainted because she feels unwell; call an ambulance right away!"},
-{id:"e06",cat:"emergency",icon:"🆘",dir:"employer",yue:"你唔舒服就即刻話我知，我會幫你。",tl:"Kung masama ang pakiramdam mo, sabihin mo agad sa akin; tutulungan kita.",idn:"Jika Anda merasa tidak enak badan, segera beri tahu saya; saya akan membantu Anda.",en:"If you feel unwell, tell me right away and I will help you."},
-{id:"e07",cat:"emergency",icon:"🔒",dir:"employer",yue:"有陌生人敲門，唔好開門，即刻話我知。",tl:"Kung may estrangherong kumakatok, huwag buksan ang pinto; sabihin mo agad sa akin.",idn:"Jika ada orang asing mengetuk pintu, jangan buka pintu; segera beri tahu saya.",en:"If a stranger knocks, do not open the door; tell me right away."},
-{id:"e08",cat:"emergency",icon:"⚡",dir:"helper",yue:"我聞到燶味／煤氣味，好危險！",tl:"May naamoy po akong amoy sunog o gas; mapanganib po ito!",idn:"Saya mencium bau hangus atau gas; ini berbahaya!",en:"I can smell burning or gas; this is dangerous!"},
-{id:"e09",cat:"emergency",icon:"🏃",dir:"both",yue:"地震／打風啦，留喺安全地方，唔好出街。",tl:"May lindol o bagyo po; manatili po sa ligtas na lugar at huwag lumabas.",idn:"Ada gempa atau topan; tetaplah di tempat yang aman dan jangan keluar.",en:"There is an earthquake or typhoon; stay in a safe place and do not go out."},
-{id:"md01",cat:"clinic",icon:"🏥",dir:"employer",yue:"覆診日期係下星期二，我陪你去登記。",tl:"Ang follow-up check-up mo ay sa susunod na Martes; sasamahan kitang magparehistro.",idn:"Jadwal kontrol Anda Selasa depan; saya akan menemani Anda mendaftar.",en:"Your follow-up appointment is next Tuesday; I will go with you to register."},
-{id:"md02",cat:"clinic",icon:"💊",dir:"employer",yue:"醫生開嘅藥要食晒，唔好自己停藥。",tl:"Inumin mo ang lahat ng gamot na ibinigay ng doktor; huwag mong ihinto nang kusa.",idn:"Habiskan obat dari dokter; jangan berhenti meminumnya sendiri.",en:"Please finish the medicine the doctor prescribed; do not stop taking it on your own."},
-{id:"md03",cat:"clinic",icon:"🤒",dir:"helper",yue:"我覆診嗰陣，可唔可以請醫生寫病假紙俾我？",tl:"Sa follow-up ko po, maaari po ba akong humingi ng medical certificate sa doktor?",idn:"Saat kontrol, bolehkah saya meminta surat keterangan sakit dari dokter?",en:"At my follow-up, may I ask the doctor for a medical certificate?"},
-{id:"md04",cat:"clinic",icon:"🩺",dir:"helper",yue:"我唔明醫生講咩，可唔可以幫我翻譯？",tl:"Hindi ko po naintindihan ang sinabi ng doktor. Maaari niyo po ba akong tulungang magsalin?",idn:"Saya tidak paham kata dokter. Bisakah Anda membantu menerjemahkannya?",en:"I do not understand what the doctor said. Could you please help translate?"},
-{id:"md05",cat:"clinic",icon:"⏳",dir:"both",yue:"診所要等一陣，我哋坐低慢慢等。",tl:"Kailangan pong maghintay sandali sa klinika; umupo po tayo at maghintay nang mahinahon.",idn:"Di klinik kita perlu menunggu sebentar; mari duduk dan menunggu dengan tenang.",en:"We need to wait a while at the clinic; let us sit down and wait calmly."},
-{id:"md06",cat:"clinic",icon:"📋",dir:"both",verify:true,yue:"記得帶身份證同覆診卡。",tl:"Huwag pong kalimutang dalhin ang ID at appointment card.",idn:"Jangan lupa membawa kartu identitas dan kartu janji kontrol.",en:"Remember to bring your ID card and appointment card."},
-{id:"pk01",cat:"pickup",icon:"🎒",dir:"employer",yue:"麻煩你下晝三點半去學校接小朋友。",tl:"Pakisundo ang bata sa paaralan mamayang alas-tres y medya ng hapon.",idn:"Tolong jemput anak di sekolah pukul setengah empat sore ini.",en:"Please pick up the child from school at half past three this afternoon."},
-{id:"pk02",cat:"pickup",icon:"👵",dir:"employer",yue:"麻煩你陪婆婆去公園散步，六點前返屋企。",tl:"Pakisamahan si Lola na mamasyal sa parke; umuwi kayo bago mag-alas-sais.",idn:"Tolong temani Nenek jalan-jalan di taman; pulanglah sebelum pukul enam.",en:"Please take Grandma for a walk in the park and come home before six."},
-{id:"pk03",cat:"pickup",icon:"🚌",dir:"helper",yue:"我趕唔切接小朋友，校巴遲咗，可唔可以等我一陣？",tl:"Hindi ko po masusundo ang bata sa oras; nahuli po ang school bus. Maaari niyo po ba akong hintayin sandali?",idn:"Saya tidak bisa menjemput anak tepat waktu; bus sekolah terlambat. Bisakah Anda menunggu saya sebentar?",en:"I cannot pick up the child on time because the school bus is late. Could you please wait for me?"},
-{id:"pk04",cat:"pickup",icon:"📍",dir:"helper",yue:"我喺學校門口等緊，小朋友仲未出嚟。",tl:"Naghihintay po ako sa gate ng paaralan; hindi pa po lumalabas ang bata.",idn:"Saya menunggu di gerbang sekolah; anaknya belum keluar.",en:"I am waiting at the school gate; the child has not come out yet."},
-{id:"pk05",cat:"pickup",icon:"🤝",dir:"both",yue:"拖住手慢慢行，唔好走散。",tl:"Maghawak-kamay po tayo at maglakad nang dahan-dahan; huwag po tayong magkahiwalay.",idn:"Mari bergandengan tangan dan berjalan perlahan; jangan sampai terpisah.",en:"Let us hold hands and walk slowly so we do not get separated."},
-{id:"pk06",cat:"pickup",icon:"📞",dir:"both",yue:"到咗就打電話話我知，唔該。",tl:"Pakitawagan po ako pagdating ninyo, salamat.",idn:"Tolong telepon saya saat Anda tiba, terima kasih.",en:"Please call me when you arrive, thank you."},
-{id:"fe01",cat:"festival",icon:"🧧",dir:"employer",verify:true,yue:"新年快樂！呢封利是多謝你一年嘅照顧。",tl:"Maligayang Bagong Taon! Ang angpao na ito ay pasasalamat sa pag-aalaga mo sa buong taon.",idn:"Selamat Tahun Baru! Angpao ini sebagai terima kasih atas perhatian Anda sepanjang tahun.",en:"Happy New Year! This red packet is to thank you for your care all year."},
-{id:"fe02",cat:"festival",icon:"🎄",dir:"employer",yue:"聖誕節你想放邊日假？我哋一齊安排。",tl:"Aling araw mo gustong magbakasyon sa Pasko? Ayusin natin ito nang magkasama.",idn:"Hari apa Anda ingin libur saat Natal? Mari kita atur bersama.",en:"Which day would you like off at Christmas? Let us arrange it together."},
-{id:"fe03",cat:"festival",icon:"🌙",dir:"helper",verify:true,yue:"我想喺開齋節同朋友食餐飯慶祝。",tl:"Gusto ko pong makisalo sa mga kaibigan para ipagdiwang ang Eid.",idn:"Saya ingin makan bersama teman untuk merayakan Idul Fitri.",en:"I would like to have a meal with friends to celebrate Eid."},
-{id:"fe04",cat:"festival",icon:"🎂",dir:"helper",yue:"今日係我生日，我想同屋企人視像慶祝。",tl:"Kaarawan ko po ngayon; gusto ko pong magdiwang kasama ang pamilya ko sa video call.",idn:"Hari ini ulang tahun saya; saya ingin merayakannya lewat panggilan video dengan keluarga.",en:"Today is my birthday; I would like to celebrate with my family on a video call."},
-{id:"fe05",cat:"festival",icon:"🎉",dir:"both",yue:"節日快樂！一齊食餐好嘅慶祝下。",tl:"Maligayang pista! Magkasalo po tayo sa masarap na pagkain para magdiwang.",idn:"Selamat hari raya! Mari makan enak bersama untuk merayakan.",en:"Happy festival! Let us share a good meal to celebrate."},
-{id:"fe06",cat:"festival",icon:"🌕",dir:"both",yue:"中秋節一齊賞月食月餅啦。",tl:"Sa Mid-Autumn Festival, magkasama po tayong manood ng buwan at kumain ng mooncake.",idn:"Saat Festival Pertengahan Musim Gugur, mari melihat bulan dan makan kue bulan bersama.",en:"At Mid-Autumn Festival, let us watch the moon and eat mooncakes together."},
-{id:"rp01",cat:"repair",icon:"🔧",dir:"employer",verify:true,yue:"聽日有維修師傅嚟整冷氣，麻煩你開門俾佢。",tl:"Bukas may technician na darating para ayusin ang aircon; pakibuksan ang pinto para sa kanya.",idn:"Besok ada teknisi datang memperbaiki AC; tolong bukakan pintu untuknya.",en:"A technician is coming tomorrow to fix the air conditioner; please open the door for them."},
-{id:"rp02",cat:"repair",icon:"🚿",dir:"employer",yue:"熱水爐唔好亂掂，等師傅嚟整。",tl:"Huwag mong galawin ang water heater; hintayin mo ang technician na mag-ayos nito.",idn:"Jangan mengutak-atik pemanas air; tunggu teknisi memperbaikinya.",en:"Please do not touch the water heater; wait for the technician to fix it."},
-{id:"rp03",cat:"repair",icon:"💧",dir:"helper",verify:true,yue:"洗手間水喉漏水，我已經關咗水掣。",tl:"May tagas po ang tubo sa banyo; isinara ko na po ang balbula ng tubig.",idn:"Pipa di kamar mandi bocor; saya sudah menutup katup airnya.",en:"The bathroom pipe is leaking; I have already turned off the water valve."},
-{id:"rp04",cat:"repair",icon:"💡",dir:"helper",yue:"廚房支燈唔著，可唔可以買支新燈膽？",tl:"Hindi po umiilaw ang ilaw sa kusina. Maaari po ba tayong bumili ng bagong bombilya?",idn:"Lampu dapur tidak menyala. Bisakah kita membeli bohlam baru?",en:"The kitchen light is not working. Could we buy a new bulb?"},
-{id:"rp05",cat:"repair",icon:"⚠️",dir:"both",yue:"小心啲，唔好掂濕咗嘅電掣。",tl:"Mag-ingat po; huwag pong hawakan ang basang switch ng kuryente.",idn:"Hati-hati; jangan menyentuh saklar listrik yang basah.",en:"Be careful; do not touch a wet electrical switch."},
-{id:"rp06",cat:"repair",icon:"🛠️",dir:"both",yue:"整好啦，唔該晒師傅，屋企舒服返晒。",tl:"Naayos na po; maraming salamat sa technician. Komportable na ulit ang bahay.",idn:"Sudah diperbaiki; terima kasih banyak kepada teknisi. Rumah kembali nyaman.",en:"It is fixed now; thank you to the technician. The home is comfortable again."}
+{id:"d01",cat:"daily",icon:"⏰",dir:"employer",yue:"麻煩你聽朝七點起身準備，好唔好？",jp:"maa4 faan4 nei5 ting1 ziu1 cat1 dim2 hei2 san1 zeon2 bei6 hou2 m4 hou2",tl:"Pakiusap, gumising ka bukas nang alas-siyete ng umaga para maghanda, okay ba?",idn:"Tolong bangun besok pukul tujuh pagi untuk bersiap, ya?",en:"Could you please wake up at seven tomorrow morning to get ready?"},
+{id:"d02",cat:"daily",icon:"🗓️",dir:"employer",yue:"今日嘅安排係咁，你慢慢做就得。",jp:"gam1 jat6 ge3 on1 paai4 hai6 gam3 nei5 maan6 maan6 zou6 zau6 dak1",tl:"Ito ang plano ngayong araw; dahan-dahan lang sa paggawa.",idn:"Ini rencana hari ini; kerjakan dengan santai saja.",en:"This is today's plan; please take your time."},
+{id:"d03",cat:"daily",icon:"🚪",dir:"employer",yue:"出門之前，麻煩你幫手檢查門窗有冇關好。",jp:"ceot1 mun4 zi1 cin4 maa4 faan4 nei5 bong1 sau2 gim2 caa4 mun4 coeng1 jau5 mou5 gwaan1 hou2",tl:"Bago umalis, pakisuri kung nakasara nang mabuti ang mga pinto at bintana.",idn:"Sebelum pergi, tolong periksa apakah pintu dan jendela sudah tertutup rapat.",en:"Before leaving, please check that the doors and windows are properly closed."},
+{id:"d04",cat:"daily",icon:"🧺",dir:"employer",yue:"麻煩你今日幫手洗衫同晾衫。",jp:"maa4 faan4 nei5 gam1 jat6 bong1 sau2 sai2 saam1 tung4 long6 saam1",tl:"Pakilaba at pakisampay ang mga damit ngayon.",idn:"Tolong cuci dan jemur pakaian hari ini.",en:"Please wash and hang up the laundry today."},
+{id:"d05",cat:"daily",icon:"📱",dir:"helper",yue:"我可唔可以同屋企人視像通話？",jp:"ngo5 ho2 m4 ho2 ji5 tung4 uk1 kei5 jan4 si6 zoeng6 tung1 waa6",tl:"Maaari po ba akong makipag-video call sa pamilya ko?",idn:"Bolehkah saya melakukan panggilan video dengan keluarga saya?",en:"May I have a video call with my family?"},
+{id:"d06",cat:"daily",icon:"❓",dir:"helper",yue:"我唔係好明，可唔可以再講一次？",jp:"ngo5 m4 hai6 hou2 ming4 ho2 m4 ho2 ji5 zoi3 gong2 jat1 ci3",tl:"Hindi ko po masyadong naintindihan. Maaari niyo po bang ulitin?",idn:"Saya kurang paham. Bisakah diulang sekali lagi?",en:"I do not quite understand. Could you please say it again?"},
+{id:"d07",cat:"daily",icon:"🕐",dir:"helper",yue:"我做完呢樣嘢啦，下一樣做咩好？",jp:"ngo5 zou6 jyun4 ni1 joeng6 je5 laa1 haa6 jat1 joeng6 zou6 me1 hou2",tl:"Tapos ko na po ito. Ano po ang susunod kong gagawin?",idn:"Ini sudah selesai. Apa yang sebaiknya saya kerjakan berikutnya?",en:"I have finished this. What would you like me to do next?"},
+{id:"d08",cat:"daily",icon:"👋",dir:"both",yue:"早晨，今日瞓得好唔好？",jp:"zou2 san4 gam1 jat6 fan3 dak1 hou2 m4 hou2",tl:"Magandang umaga! Kumusta po ang tulog ninyo?",idn:"Selamat pagi! Bagaimana tidur Anda semalam?",en:"Good morning! Did you sleep well?"},
+{id:"d09",cat:"daily",icon:"🌙",dir:"both",yue:"夜晚啦，早啲休息，晚安。",jp:"je6 maan5 laa1 zou2 di1 jau1 sik1 maan5 on1",tl:"Gabi na po; magpahinga na po kayo nang maaga. Magandang gabi.",idn:"Sudah malam; silakan istirahat lebih awal. Selamat malam.",en:"It is getting late; please rest early. Good night."},
+{id:"f01",cat:"food",icon:"🍚",dir:"employer",yue:"麻煩你今晚煮飯，少油少鹽就好。",jp:"maa4 faan4 nei5 gam1 maan5 zyu2 faan6 siu2 jau4 siu2 jim4 zau6 hou2",tl:"Pakiluto ang hapunan ngayong gabi; kaunting mantika at asin lang, salamat.",idn:"Tolong masak makan malam ini dengan sedikit minyak dan garam.",en:"Please cook dinner tonight with just a little oil and salt."},
+{id:"f02",cat:"food",icon:"🥬",dir:"employer",yue:"麻煩你買啲新鮮蔬菜同生果返嚟。",jp:"maa4 faan4 nei5 maai5 di1 san1 sin1 so1 coi3 tung4 saang1 gwo2 faan1 lei4",tl:"Pakibili ng sariwang gulay at prutas.",idn:"Tolong belikan sayur dan buah segar.",en:"Please buy some fresh vegetables and fruit."},
+{id:"f03",cat:"food",icon:"🍽️",dir:"employer",yue:"一齊食飯啦，唔使等我哋。",jp:"jat1 cai4 sik6 faan6 laa1 m4 sai2 dang2 ngo5 dei6",tl:"Kumain ka na kasama namin; hindi mo kailangang hintayin kami.",idn:"Mari makan bersama kami; Anda tidak perlu menunggu kami.",en:"Please join us for the meal; you do not need to wait for us."},
+{id:"f04",cat:"food",icon:"🚫",dir:"employer",yue:"佢唔食得花生，麻煩你留意一下。",jp:"keoi5 m4 sik6 dak1 faa1 saang1 maa4 faan4 nei5 lau4 ji3 jat1 haa6",tl:"Hindi siya puwedeng kumain ng mani; pakibantayan ito, salamat.",idn:"Dia tidak boleh makan kacang; tolong perhatikan hal ini.",en:"He or she cannot eat peanuts, so please be careful about that."},
+{id:"f05",cat:"food",icon:"🍜",dir:"helper",yue:"我可唔可以煮啲家鄉菜一齊食？",jp:"ngo5 ho2 m4 ho2 ji5 zyu2 di1 gaa1 hoeng1 coi3 jat1 cai4 sik6",tl:"Maaari po ba akong magluto ng pagkaing mula sa amin para pagsaluhan natin?",idn:"Bolehkah saya memasak masakan kampung halaman untuk kita makan bersama?",en:"May I cook a dish from my hometown for us to share?"},
+{id:"f06",cat:"food",icon:"🛒",dir:"helper",yue:"屋企冇米／油啦，需要買啲返嚟。",jp:"uk1 kei5 mou5 mai5 jau4 laa1 seoi1 jiu3 maai5 di1 faan1 lei4",tl:"Wala na pong bigas/mantika sa bahay; kailangan pong bumili.",idn:"Beras/minyak di rumah sudah habis; kita perlu membelinya.",en:"We have run out of rice/oil at home and need to buy some."},
+{id:"f07",cat:"food",icon:"😋",dir:"helper",yue:"我肚餓啦，可唔可以食啲嘢先？",jp:"ngo5 tou5 ngo6 laa1 ho2 m4 ho2 ji5 sik6 di1 je5 sin1",tl:"Nagugutom na po ako. Maaari po ba akong kumain muna?",idn:"Saya lapar. Bolehkah saya makan dulu?",en:"I am hungry. May I have something to eat first?"},
+{id:"f08",cat:"food",icon:"💧",dir:"both",yue:"飲多啲水，天氣好熱。",jp:"jam2 do1 di1 seoi2 tin1 hei3 hou2 jit6",tl:"Uminom po kayo ng maraming tubig; mainit po ang panahon.",idn:"Minumlah air yang cukup; cuacanya panas.",en:"Please drink plenty of water; the weather is hot."},
+{id:"f09",cat:"food",icon:"🍎",dir:"both",yue:"你想食啲咩？我幫你整。",jp:"nei5 soeng2 sik6 di1 me1 ngo5 bong1 nei5 zing2",tl:"Ano po ang gusto ninyong kainin? Ipaghahanda ko po kayo.",idn:"Anda ingin makan apa? Saya siapkan untuk Anda.",en:"What would you like to eat? I will prepare it for you."},
+{id:"cl01",cat:"cleaning",icon:"🧹",dir:"employer",yue:"麻煩你今日吸塵同抹地。",jp:"maa4 faan4 nei5 gam1 jat6 kap1 can4 tung4 mut3 dei6",tl:"Paki-vacuum at paki-mop ang sahig ngayon.",idn:"Tolong gunakan penyedot debu dan pel lantai hari ini.",en:"Please vacuum and mop the floor today."},
+{id:"cl02",cat:"cleaning",icon:"🛁",dir:"employer",yue:"麻煩你清潔洗手間，記得戴手套。",jp:"maa4 faan4 nei5 cing1 git3 sai2 sau2 gaan1 gei3 dak1 daai3 sau2 tou3",tl:"Pakilinisan ang banyo at magsuot ng guwantes.",idn:"Tolong bersihkan kamar mandi dan pakai sarung tangan.",en:"Please clean the bathroom and remember to wear gloves."},
+{id:"cl03",cat:"cleaning",icon:"🗑️",dir:"employer",yue:"麻煩你幫手倒垃圾，順便回收紙同膠樽。",jp:"maa4 faan4 nei5 bong1 sau2 dou2 laap6 saap3 seon6 bin6 wui4 sau1 zi2 tung4 gaau1 zeon1",tl:"Pakitapon ang basura at paki-recycle ang papel at mga bote ng plastik.",idn:"Tolong buang sampah dan daur ulang kertas serta botol plastik.",en:"Please take out the rubbish and recycle the paper and plastic bottles."},
+{id:"cl04",cat:"cleaning",icon:"🪟",dir:"employer",yue:"窗有啲污糟，麻煩你得閒先抹，唔使急。",jp:"coeng1 jau5 di1 wu1 zou1 maa4 faan4 nei5 dak1 haan4 sin1 mut3 m4 sai2 gap1",tl:"Medyo marumi ang mga bintana; pakipunasan kapag may oras ka, huwag magmadali.",idn:"Jendelanya agak kotor; tolong lap saat ada waktu, tidak perlu terburu-buru.",en:"The windows are a bit dirty; please wipe them when you have time, no rush."},
+{id:"cl05",cat:"cleaning",icon:"🧴",dir:"helper",yue:"清潔劑用完啦，可唔可以買支新嘅？",jp:"cing1 git3 zai1 jung6 jyun4 laa1 ho2 m4 ho2 ji5 maai5 zi1 san1 ge3",tl:"Naubos na po ang panlinis. Maaari po ba tayong bumili ng bago?",idn:"Cairan pembersih sudah habis. Bisakah kita membeli yang baru?",en:"The cleaning liquid has run out. Could we buy a new one?"},
+{id:"cl06",cat:"cleaning",icon:"🧤",dir:"helper",yue:"我可唔可以要一對新手套？",jp:"ngo5 ho2 m4 ho2 ji5 jiu3 jat1 deoi3 san1 sau2 tou3",tl:"Maaari po ba akong humingi ng bagong pares ng guwantes?",idn:"Bolehkah saya minta sepasang sarung tangan baru?",en:"May I have a new pair of gloves?"},
+{id:"cl07",cat:"cleaning",icon:"🪣",dir:"helper",yue:"地板仲濕，小心跣親。",jp:"dei6 baan2 zung6 sap1 siu2 sam1 sin3 can1",tl:"Basa pa po ang sahig; mag-ingat po kayong madulas.",idn:"Lantainya masih basah; hati-hati agar tidak terpeleset.",en:"The floor is still wet; please be careful not to slip."},
+{id:"cl08",cat:"cleaning",icon:"🧼",dir:"both",yue:"一齊保持屋企乾淨舒服。",jp:"jat1 cai4 bou2 ci4 uk1 kei5 gon1 zing6 syu1 fuk6",tl:"Panatilihin po nating malinis at komportable ang bahay.",idn:"Mari kita jaga rumah tetap bersih dan nyaman.",en:"Let us keep the home clean and comfortable together."},
+{id:"cl09",cat:"cleaning",icon:"🌬️",dir:"both",yue:"開窗透下氣，屋企會舒服啲。",jp:"hoi1 coeng1 tau3 haa6 hei3 uk1 kei5 wui5 syu1 fuk6 di1",tl:"Buksan po natin ang bintana para makapasok ang sariwang hangin; mas magiging komportable ang bahay.",idn:"Mari buka jendela agar udara segar masuk; rumah akan terasa lebih nyaman.",en:"Let us open the windows for fresh air; the home will feel more comfortable."},
+{id:"ca01",cat:"care",icon:"👵",dir:"employer",yue:"麻煩你陪婆婆慢慢行，唔好急。",jp:"maa4 faan4 nei5 pui4 po4 po4 maan6 maan6 haang4 m4 hou2 gap1",tl:"Pakisamahan si Lola sa paglalakad nang dahan-dahan; huwag magmadali.",idn:"Tolong temani Nenek berjalan perlahan; jangan terburu-buru.",en:"Please walk slowly with Grandma; there is no need to hurry."},
+{id:"ca02",cat:"care",icon:"🧒",dir:"employer",yue:"麻煩你接小朋友放學，拖住佢隻手過馬路。",jp:"maa4 faan4 nei5 zip3 siu2 pang4 jau5 fong3 hok6 to1 zyu6 keoi5 zek3 sau2 gwo3 maa5 lou6",tl:"Pakisundo ang bata sa paaralan at hawakan ang kamay niya habang tumatawid.",idn:"Tolong jemput anak dari sekolah dan pegang tangannya saat menyeberang jalan.",en:"Please pick up the child from school and hold their hand when crossing the road."},
+{id:"ca03",cat:"care",icon:"💊",dir:"employer",yue:"麻煩你提醒爺爺食藥，飲埋杯水。",jp:"maa4 faan4 nei5 tai4 sing2 je4 je4 sik6 joek6 jam2 maai4 bui1 seoi2",tl:"Pakiusap, ipaalala kay Lolo na inumin ang gamot niya kasama ng isang basong tubig.",idn:"Tolong ingatkan Kakek untuk minum obat dengan segelas air.",en:"Please remind Grandpa to take his medicine with a glass of water."},
+{id:"ca04",cat:"care",icon:"📖",dir:"employer",yue:"麻煩你同小朋友睇陣圖書，講個故事俾佢聽。",jp:"maa4 faan4 nei5 tung4 siu2 pang4 jau5 tai2 zan6 tou4 syu1 gong2 go3 gu3 si6 bei2 keoi5 ting1",tl:"Pakibasa ng libro kasama ang bata at kuwentuhan siya.",idn:"Tolong bacakan buku bersama anak dan ceritakan sebuah kisah untuknya.",en:"Please read a book with the child and tell them a story."},
+{id:"ca05",cat:"care",icon:"👶",dir:"helper",yue:"BB喊得好犀利，我抱住佢安撫緊。",jp:"BB haam3 dak1 hou2 sai1 lei6 ngo5 pou5 zyu6 keoi5 on1 fu2 gan2",tl:"Malakas po ang iyak ng sanggol; karga ko po siya at pinapakalma ko po siya.",idn:"Bayinya menangis keras; saya sedang menggendong dan menenangkannya.",en:"The baby is crying a lot; I am holding and soothing them."},
+{id:"ca06",cat:"care",icon:"🌡️",dir:"helper",yue:"小朋友好似發燒，可唔可以幫手睇下？",jp:"siu2 pang4 jau5 hou2 ci5 faat3 siu1 ho2 m4 ho2 ji5 bong1 sau2 tai2 haa6",tl:"Parang may lagnat po ang bata. Maaari niyo po ba siyang tingnan?",idn:"Anak sepertinya demam. Bisakah Anda memeriksanya?",en:"The child seems to have a fever. Could you please take a look?"},
+{id:"ca07",cat:"care",icon:"🦽",dir:"helper",yue:"婆婆今日行得慢啲，我會扶住佢。",jp:"po4 po4 gam1 jat6 haang4 dak1 maan6 di1 ngo5 wui5 fu4 zyu6 keoi5",tl:"Mas mabagal po maglakad si Lola ngayon; aalalayan ko po siya.",idn:"Nenek berjalan lebih lambat hari ini; saya akan menopangnya.",en:"Grandma is walking more slowly today; I will support her."},
+{id:"ca08",cat:"care",icon:"🤗",dir:"both",yue:"慢慢嚟，我陪住你，唔使驚。",jp:"maan6 maan6 lei4 ngo5 pui4 zyu6 nei5 m4 sai2 geng1",tl:"Dahan-dahan lang po; kasama ninyo ako, huwag po kayong matakot.",idn:"Pelan-pelan saja; saya menemani Anda, tidak perlu takut.",en:"Take it slowly; I am here with you, so there is no need to be afraid."},
+{id:"ca09",cat:"care",icon:"🎨",dir:"both",yue:"一齊玩陣，開心下啦。",jp:"jat1 cai4 waan2 zan6 hoi1 sam1 haa6 laa1",tl:"Maglaro po tayo sandali at magsaya.",idn:"Mari bermain sebentar dan bersenang-senang.",en:"Let us play together for a while and have some fun."},
+{id:"h01",cat:"health",icon:"🤒",dir:"employer",yue:"你唔舒服就休息下，唔使勉強做嘢。",jp:"nei5 m4 syu1 fuk6 zau6 jau1 sik1 haa6 m4 sai2 min5 koeng5 zou6 je5",tl:"Kung masama ang pakiramdam mo, magpahinga ka muna; huwag mong piliting magtrabaho.",idn:"Jika Anda merasa tidak enak badan, beristirahatlah dulu; jangan memaksakan diri bekerja.",en:"If you feel unwell, please rest first; do not force yourself to work."},
+{id:"h02",cat:"health",icon:"🏥",dir:"employer",yue:"我陪你去睇醫生，好唔好？",jp:"ngo5 pui4 nei5 heoi3 tai2 ji1 saang1 hou2 m4 hou2",tl:"Sasamahan kitang magpatingin sa doktor, okay ba?",idn:"Saya akan menemani Anda periksa ke dokter, ya?",en:"I will go with you to see a doctor, okay?"},
+{id:"h03",cat:"health",icon:"💧",dir:"employer",yue:"你飲啲水，坐低休息陣。",jp:"nei5 jam2 di1 seoi2 co5 dai1 jau1 sik1 zan6",tl:"Uminom ka ng tubig at umupo muna para magpahinga.",idn:"Minumlah air dan duduklah untuk beristirahat sebentar.",en:"Please drink some water and sit down to rest for a while."},
+{id:"h04",cat:"health",icon:"🩹",dir:"employer",yue:"你隻手有冇整親？要唔要膠布？",jp:"nei5 zek3 sau2 jau5 mou5 zing2 can1 jiu3 m4 jiu3 gaau1 bou3",tl:"Nasugatan ba ang kamay mo? Kailangan mo ba ng band-aid?",idn:"Apakah tangan Anda terluka? Apakah Anda memerlukan plester luka?",en:"Did you hurt your hand? Do you need a plaster?"},
+{id:"emg-sick",cat:"health",icon:"🤕",dir:"helper",yue:"我唔舒服，頭好痛，可唔可以休息下？",jp:"ngo5 m4 syu1 fuk6 tau4 hou2 tung3 ho2 m4 ho2 ji5 jau1 sik1 haa6",tl:"Masama po ang pakiramdam ko at masakit ang ulo ko. Maaari po ba akong magpahinga muna?",idn:"Saya merasa tidak enak badan dan kepala saya sakit. Bolehkah saya beristirahat sebentar?",en:"I feel unwell and have a headache. May I rest for a while?"},
+{id:"h06",cat:"health",icon:"🏥",dir:"helper",yue:"我想去睇醫生，可唔可以幫我預約？",jp:"ngo5 soeng2 heoi3 tai2 ji1 saang1 ho2 m4 ho2 ji5 bong1 ngo5 jyu6 joek3",tl:"Gusto ko pong magpatingin sa doktor. Maaari niyo po ba akong tulungang magpa-appointment?",idn:"Saya ingin periksa ke dokter. Bisakah Anda membantu saya membuat janji?",en:"I would like to see a doctor. Could you please help me make an appointment?"},
+{id:"h07",cat:"health",icon:"💊",dir:"helper",yue:"我要食藥，可唔可以俾杯水我？",jp:"ngo5 jiu3 sik6 joek6 ho2 m4 ho2 ji5 bei2 bui1 seoi2 ngo5",tl:"Kailangan ko pong inumin ang gamot ko. Maaari niyo po ba akong bigyan ng isang basong tubig?",idn:"Saya perlu minum obat. Bisakah Anda memberi saya segelas air?",en:"I need to take my medicine. Could you please give me a glass of water?"},
+{id:"h08",cat:"health",icon:"😷",dir:"both",yue:"咳得犀利就戴口罩，保護大家。",jp:"kat1 dak1 sai1 lei6 zau6 daai3 hau2 zaau3 bou2 wu6 daai6 gaa1",tl:"Kung malakas ang ubo, magsuot po ng mask para maprotektahan ang lahat.",idn:"Jika batuknya parah, pakailah masker untuk melindungi semua orang.",en:"If the cough is bad, please wear a mask to protect everyone."},
+{id:"h09",cat:"health",icon:"🧘",dir:"both",yue:"深呼吸，慢慢放鬆，唔使急。",jp:"sam1 fu1 kap1 maan6 maan6 fong3 sung1 m4 sai2 gap1",tl:"Huminga po nang malalim at dahan-dahang mag-relax; huwag pong magmadali.",idn:"Tarik napas dalam-dalam dan rileks perlahan; tidak perlu terburu-buru.",en:"Take a deep breath and relax slowly; there is no need to hurry."},
+{id:"r01",cat:"rest",icon:"🌴",dir:"employer",yue:"今日係你嘅休息日，好好享受，唔使做嘢。",jp:"gam1 jat6 hai6 nei5 ge3 jau1 sik1 jat6 hou2 hou2 hoeng2 sau6 m4 sai2 zou6 je5",tl:"Araw ng pahinga mo ngayon; mag-enjoy ka at hindi mo kailangang magtrabaho.",idn:"Hari ini hari libur Anda; nikmatilah dan Anda tidak perlu bekerja.",en:"Today is your rest day; please enjoy it and you do not need to work."},
+{id:"r02",cat:"rest",icon:"🛌",dir:"employer",yue:"你攰就去瞓陣，屋企嘢我嚟做。",jp:"nei5 gui6 zau6 heoi3 fan3 zan6 uk1 kei5 je5 ngo5 lei4 zou6",tl:"Kung pagod ka, matulog ka muna; ako na ang bahala sa gawaing-bahay.",idn:"Jika Anda lelah, tidurlah dulu; biar saya yang mengurus pekerjaan rumah.",en:"If you are tired, please have a nap; I will take care of the housework."},
+{id:"r03",cat:"rest",icon:"🎉",dir:"employer",yue:"祝你假期愉快，玩得開心啲！",jp:"zuk1 nei5 gaa3 kei4 jyu4 faai3 waan2 dak1 hoi1 sam1 di1",tl:"Maligayang bakasyon! Mag-enjoy ka!",idn:"Selamat berlibur! Semoga menyenangkan!",en:"Happy holiday! Have a wonderful time!"},
+{id:"r04",cat:"rest",icon:"📅",dir:"employer",yue:"下星期嘅休息日，你想邊日放？",jp:"haa6 sing1 kei4 ge3 jau1 sik1 jat6 nei5 soeng2 bin1 jat6 fong3",tl:"Sa susunod na linggo, aling araw mo gustong magpahinga?",idn:"Minggu depan, Anda ingin libur pada hari apa?",en:"Which day would you like as your rest day next week?"},
+{id:"emg-rest",cat:"rest",icon:"😴",dir:"helper",yue:"我好攰，可唔可以休息一陣？",jp:"ngo5 hou2 gui6 ho2 m4 ho2 ji5 jau1 sik1 jat1 zan6",tl:"Pagod na pagod po ako. Maaari po ba akong magpahinga sandali?",idn:"Saya sangat lelah. Bolehkah saya beristirahat sebentar?",en:"I am very tired. May I rest for a while?"},
+{id:"r06",cat:"rest",icon:"🏖️",dir:"helper",yue:"我想喺休息日出去見朋友。",jp:"ngo5 soeng2 hai2 jau1 sik1 jat6 ceot1 heoi3 gin3 pang4 jau5",tl:"Gusto ko pong lumabas at makipagkita sa mga kaibigan sa araw ng pahinga ko.",idn:"Saya ingin pergi bertemu teman pada hari libur saya.",en:"I would like to go out and meet my friends on my rest day."},
+{id:"r07",cat:"rest",icon:"📞",dir:"helper",yue:"我好掛住屋企人，想打電話俾佢哋。",jp:"ngo5 hou2 gwaa3 zyu6 uk1 kei5 jan4 soeng2 daa2 din6 waa6 bei2 keoi5 dei6",tl:"Miss na miss ko na po ang pamilya ko; gusto ko po silang tawagan.",idn:"Saya sangat merindukan keluarga saya; saya ingin menelepon mereka.",en:"I miss my family very much and would like to call them."},
+{id:"r08",cat:"rest",icon:"☕",dir:"both",yue:"飲杯茶，坐低傾下偈啦。",jp:"jam2 bui1 caa4 co5 dai1 king1 haa6 gai2 laa1",tl:"Magtsaa po tayo, umupo, at magkuwentuhan sandali.",idn:"Mari minum teh, duduk, dan mengobrol sebentar.",en:"Let us have a cup of tea, sit down, and chat for a while."},
+{id:"r09",cat:"rest",icon:"🌅",dir:"both",yue:"今日辛苦晒，早啲休息啦。",jp:"gam1 jat6 san1 fu2 saai3 zou2 di1 jau1 sik1 laa1",tl:"Salamat po sa inyong pagsisikap ngayong araw; magpahinga na po kayo nang maaga.",idn:"Terima kasih atas kerja keras hari ini; silakan istirahat lebih awal.",en:"Thank you for your hard work today; please rest early."},
+{id:"p01",cat:"polite",icon:"🙏",dir:"employer",yue:"唔該晒你，幫咗我哋好多。",jp:"m4 goi1 saai3 nei5 bong1 zo2 ngo5 dei6 hou2 do1",tl:"Maraming salamat sa iyo; malaki ang naitulong mo sa amin.",idn:"Terima kasih banyak; Anda sangat membantu kami.",en:"Thank you so much; you have helped us a lot."},
+{id:"p02",cat:"polite",icon:"🌸",dir:"employer",yue:"你做得好好，我哋好欣賞你。",jp:"nei5 zou6 dak1 hou2 hou2 ngo5 dei6 hou2 jan1 soeng2 nei5",tl:"Napakaganda ng trabaho mo; lubos ka naming pinahahalagahan.",idn:"Pekerjaan Anda sangat baik; kami sangat menghargai Anda.",en:"You have done a wonderful job; we really appreciate you."},
+{id:"p03",cat:"polite",icon:"🎁",dir:"employer",yue:"呢份小禮物送俾你，希望你鍾意。",jp:"ni1 fan6 siu2 lai5 mat6 sung3 bei2 nei5 hei1 mong6 nei5 zung1 ji3",tl:"Para sa iyo ang munting regalong ito; sana ay magustuhan mo.",idn:"Hadiah kecil ini untuk Anda; semoga Anda menyukainya.",en:"This small gift is for you; I hope you like it."},
+{id:"p04",cat:"polite",icon:"😊",dir:"employer",yue:"唔好意思，麻煩到你啦。",jp:"m4 hou2 ji3 si1 maa4 faan4 dou3 nei5 laa1",tl:"Pasensya na sa abala; salamat sa tulong mo.",idn:"Maaf telah merepotkan Anda; terima kasih atas bantuannya.",en:"Sorry for the trouble, and thank you for your help."},
+{id:"p05",cat:"polite",icon:"🙏",dir:"helper",yue:"唔該晒你咁照顧我。",jp:"m4 goi1 saai3 nei5 gam3 ziu3 gu3 ngo5",tl:"Maraming salamat po sa pag-aalaga ninyo sa akin.",idn:"Terima kasih banyak atas perhatian dan kepedulian Anda kepada saya.",en:"Thank you so much for taking such good care of me."},
+{id:"p06",cat:"polite",icon:"🌼",dir:"helper",yue:"對唔住，我唔小心整錯咗，我會小心啲。",jp:"deoi3 m4 zyu6 ngo5 m4 siu2 sam1 zing2 co3 zo2 ngo5 wui5 siu2 sam1 di1",tl:"Pasensya na po; hindi ko po sinasadyang magkamali. Mag-iingat na po ako.",idn:"Maaf, saya tidak sengaja membuat kesalahan. Saya akan lebih berhati-hati.",en:"I am sorry; I made a mistake by accident. I will be more careful."},
+{id:"p07",cat:"polite",icon:"🎂",dir:"helper",yue:"祝你生日快樂，身體健康！",jp:"zuk1 nei5 saang1 jat6 faai3 lok6 san1 tai2 gin6 hong1",tl:"Maligayang kaarawan po! Nawa ay manatili kayong malusog!",idn:"Selamat ulang tahun! Semoga Anda selalu sehat!",en:"Happy birthday! Wishing you good health!"},
+{id:"p08",cat:"polite",icon:"🤝",dir:"both",yue:"互相尊重，互相幫忙，一齊開心生活。",jp:"wu6 soeng1 zyun1 zung6 wu6 soeng1 bong1 mong4 jat1 cai4 hoi1 sam1 saang1 wut6",tl:"Maggalangan at magtulungan po tayo, at mamuhay nang masaya nang magkasama.",idn:"Mari saling menghormati dan membantu, serta hidup bahagia bersama.",en:"Let us respect and help each other, and live happily together."},
+{id:"p09",cat:"polite",icon:"💐",dir:"both",yue:"多謝你嘅付出，我哋記喺心入面。",jp:"do1 ze6 nei5 ge3 fu6 ceot1 ngo5 dei6 gei3 hai2 sam1 jap6 min6",tl:"Salamat po sa inyong pagsisikap; pinahahalagahan po namin ito.",idn:"Terima kasih atas usaha Anda; kami sangat menghargainya.",en:"Thank you for all your effort; we truly appreciate it."},
+{id:"emg-999",cat:"emergency",icon:"🚨",dir:"both",yue:"快啲打999求助！",jp:"faai3 di1 daa2 999 kau4 zo6",tl:"Tumawag po agad sa 999 para humingi ng tulong!",idn:"Segera telepon 999 untuk meminta bantuan!",en:"Call 999 for help right away!"},
+{id:"e02",cat:"emergency",icon:"🔥",dir:"both",yue:"火警呀！快啲離開，唔好搭升降機！",jp:"fo2 ging2 aa3 faai3 di1 lei4 hoi1 m4 hou2 daap3 sing1 gong3 gei1",tl:"May sunog po! Lumabas po agad at huwag gumamit ng elevator!",idn:"Ada kebakaran! Segera keluar dan jangan gunakan lift!",en:"There is a fire! Leave right away and do not use the lift!"},
+{id:"e03",cat:"emergency",icon:"💧",dir:"helper",yue:"廚房漏水好犀利，快啲嚟睇下！",jp:"cyu4 fong4 lau6 seoi2 hou2 sai1 lei6 faai3 di1 lei4 tai2 haa6",tl:"Malakas po ang tagas ng tubig sa kusina; pakitingnan po agad!",idn:"Kebocoran air di dapur sangat parah; tolong segera periksa!",en:"There is a serious water leak in the kitchen; please come and look right away!"},
+{id:"e04",cat:"emergency",icon:"🧒",dir:"helper",yue:"我唔見咗小朋友，快啲幫手搵！",jp:"ngo5 m4 gin3 zo2 siu2 pang4 jau5 faai3 di1 bong1 sau2 wan2",tl:"Hindi ko po makita ang bata; pakitulungan po ninyo akong hanapin siya agad!",idn:"Saya tidak dapat menemukan anak itu; tolong bantu saya mencarinya segera!",en:"I cannot find the child; please help me look for them right away!"},
+{id:"e05",cat:"emergency",icon:"🤒",dir:"helper",yue:"婆婆唔舒服暈咗，快啲叫救護車！",jp:"po4 po4 m4 syu1 fuk6 wan4 zo2 faai3 di1 giu3 gau3 wu6 ce1",tl:"Nahimatay po si Lola dahil masama ang pakiramdam niya; tumawag po agad ng ambulansya!",idn:"Nenek pingsan karena merasa tidak enak badan; segera panggil ambulans!",en:"Grandma has fainted because she feels unwell; call an ambulance right away!"},
+{id:"e06",cat:"emergency",icon:"🆘",dir:"employer",yue:"你唔舒服就即刻話我知，我會幫你。",jp:"nei5 m4 syu1 fuk6 zau6 zik1 hak1 waa6 ngo5 zi1 ngo5 wui5 bong1 nei5",tl:"Kung masama ang pakiramdam mo, sabihin mo agad sa akin; tutulungan kita.",idn:"Jika Anda merasa tidak enak badan, segera beri tahu saya; saya akan membantu Anda.",en:"If you feel unwell, tell me right away and I will help you."},
+{id:"e07",cat:"emergency",icon:"🔒",dir:"employer",yue:"有陌生人敲門，唔好開門，即刻話我知。",jp:"jau5 mak6 saang1 jan4 haau1 mun4 m4 hou2 hoi1 mun4 zik1 hak1 waa6 ngo5 zi1",tl:"Kung may estrangherong kumakatok, huwag buksan ang pinto; sabihin mo agad sa akin.",idn:"Jika ada orang asing mengetuk pintu, jangan buka pintu; segera beri tahu saya.",en:"If a stranger knocks, do not open the door; tell me right away."},
+{id:"e08",cat:"emergency",icon:"⚡",dir:"helper",yue:"我聞到燶味／煤氣味，好危險！",jp:"ngo5 man4 dou3 nung1 mei6 mui4 hei3 mei6 hou2 ngai4 him2",tl:"May naamoy po akong amoy sunog o gas; mapanganib po ito!",idn:"Saya mencium bau hangus atau gas; ini berbahaya!",en:"I can smell burning or gas; this is dangerous!"},
+{id:"e09",cat:"emergency",icon:"🏃",dir:"both",yue:"地震／打風啦，留喺安全地方，唔好出街。",jp:"dei6 zan3 daa2 fung1 laa1 lau4 hai2 on1 cyun4 dei6 fong1 m4 hou2 ceot1 gaai1",tl:"May lindol o bagyo po; manatili po sa ligtas na lugar at huwag lumabas.",idn:"Ada gempa atau topan; tetaplah di tempat yang aman dan jangan keluar.",en:"There is an earthquake or typhoon; stay in a safe place and do not go out."},
+{id:"md01",cat:"clinic",icon:"🏥",dir:"employer",yue:"覆診日期係下星期二，我陪你去登記。",jp:"fuk1 can2 jat6 kei4 hai6 haa6 sing1 kei4 ji6 ngo5 pui4 nei5 heoi3 dang1 gei3",tl:"Ang follow-up check-up mo ay sa susunod na Martes; sasamahan kitang magparehistro.",idn:"Jadwal kontrol Anda Selasa depan; saya akan menemani Anda mendaftar.",en:"Your follow-up appointment is next Tuesday; I will go with you to register."},
+{id:"md02",cat:"clinic",icon:"💊",dir:"employer",yue:"醫生開嘅藥要食晒，唔好自己停藥。",jp:"ji1 saang1 hoi1 ge3 joek6 jiu3 sik6 saai3 m4 hou2 zi6 gei2 ting4 joek6",tl:"Inumin mo ang lahat ng gamot na ibinigay ng doktor; huwag mong ihinto nang kusa.",idn:"Habiskan obat dari dokter; jangan berhenti meminumnya sendiri.",en:"Please finish the medicine the doctor prescribed; do not stop taking it on your own."},
+{id:"md03",cat:"clinic",icon:"🤒",dir:"helper",yue:"我覆診嗰陣，可唔可以請醫生寫病假紙俾我？",jp:"ngo5 fuk1 can2 go2 zan6 ho2 m4 ho2 ji5 cing2 ji1 saang1 se2 beng6 gaa3 zi2 bei2 ngo5",tl:"Sa follow-up ko po, maaari po ba akong humingi ng medical certificate sa doktor?",idn:"Saat kontrol, bolehkah saya meminta surat keterangan sakit dari dokter?",en:"At my follow-up, may I ask the doctor for a medical certificate?"},
+{id:"md04",cat:"clinic",icon:"🩺",dir:"helper",yue:"我唔明醫生講咩，可唔可以幫我翻譯？",jp:"ngo5 m4 ming4 ji1 saang1 gong2 me1 ho2 m4 ho2 ji5 bong1 ngo5 faan1 jik6",tl:"Hindi ko po naintindihan ang sinabi ng doktor. Maaari niyo po ba akong tulungang magsalin?",idn:"Saya tidak paham kata dokter. Bisakah Anda membantu menerjemahkannya?",en:"I do not understand what the doctor said. Could you please help translate?"},
+{id:"md05",cat:"clinic",icon:"⏳",dir:"both",yue:"診所要等一陣，我哋坐低慢慢等。",jp:"can2 so2 jiu3 dang2 jat1 zan6 ngo5 dei6 co5 dai1 maan6 maan6 dang2",tl:"Kailangan pong maghintay sandali sa klinika; umupo po tayo at maghintay nang mahinahon.",idn:"Di klinik kita perlu menunggu sebentar; mari duduk dan menunggu dengan tenang.",en:"We need to wait a while at the clinic; let us sit down and wait calmly."},
+{id:"md06",cat:"clinic",icon:"📋",dir:"both",verify:true,yue:"記得帶身份證同覆診卡。",jp:"gei3 dak1 daai3 san1 fan6 zing3 tung4 fuk1 can2 kaa1",tl:"Huwag pong kalimutang dalhin ang ID at appointment card.",idn:"Jangan lupa membawa kartu identitas dan kartu janji kontrol.",en:"Remember to bring your ID card and appointment card."},
+{id:"pk01",cat:"pickup",icon:"🎒",dir:"employer",yue:"麻煩你下晝三點半去學校接小朋友。",jp:"maa4 faan4 nei5 haa6 zau3 saam1 dim2 bun3 heoi3 hok6 haau6 zip3 siu2 pang4 jau5",tl:"Pakisundo ang bata sa paaralan mamayang alas-tres y medya ng hapon.",idn:"Tolong jemput anak di sekolah pukul setengah empat sore ini.",en:"Please pick up the child from school at half past three this afternoon."},
+{id:"pk02",cat:"pickup",icon:"👵",dir:"employer",yue:"麻煩你陪婆婆去公園散步，六點前返屋企。",jp:"maa4 faan4 nei5 pui4 po4 po4 heoi3 gung1 jyun4 saan3 bou6 luk6 dim2 cin4 faan1 uk1 kei5",tl:"Pakisamahan si Lola na mamasyal sa parke; umuwi kayo bago mag-alas-sais.",idn:"Tolong temani Nenek jalan-jalan di taman; pulanglah sebelum pukul enam.",en:"Please take Grandma for a walk in the park and come home before six."},
+{id:"pk03",cat:"pickup",icon:"🚌",dir:"helper",yue:"我趕唔切接小朋友，校巴遲咗，可唔可以等我一陣？",jp:"ngo5 gon2 m4 cit3 zip3 siu2 pang4 jau5 haau6 baa1 ci4 zo2 ho2 m4 ho2 ji5 dang2 ngo5 jat1 zan6",tl:"Hindi ko po masusundo ang bata sa oras; nahuli po ang school bus. Maaari niyo po ba akong hintayin sandali?",idn:"Saya tidak bisa menjemput anak tepat waktu; bus sekolah terlambat. Bisakah Anda menunggu saya sebentar?",en:"I cannot pick up the child on time because the school bus is late. Could you please wait for me?"},
+{id:"pk04",cat:"pickup",icon:"📍",dir:"helper",yue:"我喺學校門口等緊，小朋友仲未出嚟。",jp:"ngo5 hai2 hok6 haau6 mun4 hau2 dang2 gan2 siu2 pang4 jau5 zung6 mei6 ceot1 lei4",tl:"Naghihintay po ako sa gate ng paaralan; hindi pa po lumalabas ang bata.",idn:"Saya menunggu di gerbang sekolah; anaknya belum keluar.",en:"I am waiting at the school gate; the child has not come out yet."},
+{id:"pk05",cat:"pickup",icon:"🤝",dir:"both",yue:"拖住手慢慢行，唔好走散。",jp:"to1 zyu6 sau2 maan6 maan6 haang4 m4 hou2 zau2 saan3",tl:"Maghawak-kamay po tayo at maglakad nang dahan-dahan; huwag po tayong magkahiwalay.",idn:"Mari bergandengan tangan dan berjalan perlahan; jangan sampai terpisah.",en:"Let us hold hands and walk slowly so we do not get separated."},
+{id:"pk06",cat:"pickup",icon:"📞",dir:"both",yue:"到咗就打電話話我知，唔該。",jp:"dou3 zo2 zau6 daa2 din6 waa6 waa6 ngo5 zi1 m4 goi1",tl:"Pakitawagan po ako pagdating ninyo, salamat.",idn:"Tolong telepon saya saat Anda tiba, terima kasih.",en:"Please call me when you arrive, thank you."},
+{id:"fe01",cat:"festival",icon:"🧧",dir:"employer",verify:true,yue:"新年快樂！呢封利是多謝你一年嘅照顧。",jp:"san1 nin4 faai3 lok6 ni1 fung1 lei6 si6 do1 ze6 nei5 jat1 nin4 ge3 ziu3 gu3",tl:"Maligayang Bagong Taon! Ang angpao na ito ay pasasalamat sa pag-aalaga mo sa buong taon.",idn:"Selamat Tahun Baru! Angpao ini sebagai terima kasih atas perhatian Anda sepanjang tahun.",en:"Happy New Year! This red packet is to thank you for your care all year."},
+{id:"fe02",cat:"festival",icon:"🎄",dir:"employer",yue:"聖誕節你想放邊日假？我哋一齊安排。",jp:"sing3 daan3 zit3 nei5 soeng2 fong3 bin1 jat6 gaa3 ngo5 dei6 jat1 cai4 on1 paai4",tl:"Aling araw mo gustong magbakasyon sa Pasko? Ayusin natin ito nang magkasama.",idn:"Hari apa Anda ingin libur saat Natal? Mari kita atur bersama.",en:"Which day would you like off at Christmas? Let us arrange it together."},
+{id:"fe03",cat:"festival",icon:"🌙",dir:"helper",verify:true,yue:"我想喺開齋節同朋友食餐飯慶祝。",jp:"ngo5 soeng2 hai2 hoi1 zaai1 zit3 tung4 pang4 jau5 sik6 caan1 faan6 hing3 zuk1",tl:"Gusto ko pong makisalo sa mga kaibigan para ipagdiwang ang Eid.",idn:"Saya ingin makan bersama teman untuk merayakan Idul Fitri.",en:"I would like to have a meal with friends to celebrate Eid."},
+{id:"fe04",cat:"festival",icon:"🎂",dir:"helper",yue:"今日係我生日，我想同屋企人視像慶祝。",jp:"gam1 jat6 hai6 ngo5 saang1 jat6 ngo5 soeng2 tung4 uk1 kei5 jan4 si6 zoeng6 hing3 zuk1",tl:"Kaarawan ko po ngayon; gusto ko pong magdiwang kasama ang pamilya ko sa video call.",idn:"Hari ini ulang tahun saya; saya ingin merayakannya lewat panggilan video dengan keluarga.",en:"Today is my birthday; I would like to celebrate with my family on a video call."},
+{id:"fe05",cat:"festival",icon:"🎉",dir:"both",yue:"節日快樂！一齊食餐好嘅慶祝下。",jp:"zit3 jat6 faai3 lok6 jat1 cai4 sik6 caan1 hou2 ge3 hing3 zuk1 haa6",tl:"Maligayang pista! Magkasalo po tayo sa masarap na pagkain para magdiwang.",idn:"Selamat hari raya! Mari makan enak bersama untuk merayakan.",en:"Happy festival! Let us share a good meal to celebrate."},
+{id:"fe06",cat:"festival",icon:"🌕",dir:"both",yue:"中秋節一齊賞月食月餅啦。",jp:"zung1 cau1 zit3 jat1 cai4 soeng2 jyut6 sik6 jyut6 beng2 laa1",tl:"Sa Mid-Autumn Festival, magkasama po tayong manood ng buwan at kumain ng mooncake.",idn:"Saat Festival Pertengahan Musim Gugur, mari melihat bulan dan makan kue bulan bersama.",en:"At Mid-Autumn Festival, let us watch the moon and eat mooncakes together."},
+{id:"rp01",cat:"repair",icon:"🔧",dir:"employer",verify:true,yue:"聽日有維修師傅嚟整冷氣，麻煩你開門俾佢。",jp:"ting1 jat6 jau5 wai4 sau1 si1 fu6 lei4 zing2 laang5 hei3 maa4 faan4 nei5 hoi1 mun4 bei2 keoi5",tl:"Bukas may technician na darating para ayusin ang aircon; pakibuksan ang pinto para sa kanya.",idn:"Besok ada teknisi datang memperbaiki AC; tolong bukakan pintu untuknya.",en:"A technician is coming tomorrow to fix the air conditioner; please open the door for them."},
+{id:"rp02",cat:"repair",icon:"🚿",dir:"employer",yue:"熱水爐唔好亂掂，等師傅嚟整。",jp:"jit6 seoi2 lou4 m4 hou2 lyun6 dim6 dang2 si1 fu6 lei4 zing2",tl:"Huwag mong galawin ang water heater; hintayin mo ang technician na mag-ayos nito.",idn:"Jangan mengutak-atik pemanas air; tunggu teknisi memperbaikinya.",en:"Please do not touch the water heater; wait for the technician to fix it."},
+{id:"rp03",cat:"repair",icon:"💧",dir:"helper",verify:true,yue:"洗手間水喉漏水，我已經關咗水掣。",jp:"sai2 sau2 gaan1 seoi2 hau4 lau6 seoi2 ngo5 ji5 ging1 gwaan1 zo2 seoi2 zai3",tl:"May tagas po ang tubo sa banyo; isinara ko na po ang balbula ng tubig.",idn:"Pipa di kamar mandi bocor; saya sudah menutup katup airnya.",en:"The bathroom pipe is leaking; I have already turned off the water valve."},
+{id:"rp04",cat:"repair",icon:"💡",dir:"helper",yue:"廚房支燈唔著，可唔可以買支新燈膽？",jp:"cyu4 fong4 zi1 dang1 m4 zoek6 ho2 m4 ho2 ji5 maai5 zi1 san1 dang1 daam2",tl:"Hindi po umiilaw ang ilaw sa kusina. Maaari po ba tayong bumili ng bagong bombilya?",idn:"Lampu dapur tidak menyala. Bisakah kita membeli bohlam baru?",en:"The kitchen light is not working. Could we buy a new bulb?"},
+{id:"rp05",cat:"repair",icon:"⚠️",dir:"both",yue:"小心啲，唔好掂濕咗嘅電掣。",jp:"siu2 sam1 di1 m4 hou2 dim6 sap1 zo2 ge3 din6 zai3",tl:"Mag-ingat po; huwag pong hawakan ang basang switch ng kuryente.",idn:"Hati-hati; jangan menyentuh saklar listrik yang basah.",en:"Be careful; do not touch a wet electrical switch."},
+{id:"rp06",cat:"repair",icon:"🛠️",dir:"both",yue:"整好啦，唔該晒師傅，屋企舒服返晒。",jp:"zing2 hou2 laa1 m4 goi1 saai3 si1 fu6 uk1 kei5 syu1 fuk6 faan1 saai3",tl:"Naayos na po; maraming salamat sa technician. Komportable na ulit ang bahay.",idn:"Sudah diperbaiki; terima kasih banyak kepada teknisi. Rumah kembali nyaman.",en:"It is fixed now; thank you to the technician. The home is comfortable again."},
+{id:"mk01",cat:"market",icon:"🧺",dir:"employer",verify:true,yue:"唔該你今日去街市，幫我買一斤菜心同半斤瘦肉，照呢張清單買就得，唔使買多。",jp:"m4 goi1 nei5 gam1 jat6 heoi3 gaai1 si5 bong1 ngo5 maai5 jat1 gan1 coi3 sam1 tung4 bun3 gan1 sau3 juk6 ziu3 ni1 zoeng1 cing1 daan1 maai5 zau6 dak1 m4 sai2 maai5 do1",tl:"Pakibili po ngayon sa palengke ng isang jin (mga 605 gramo) ng choi sum at kalahating jin ng baboy na kaunti ang taba. Sundin lang po ang listahang ito; hindi na kailangang bumili ng sobra.",idn:"Tolong belikan hari ini di pasar satu kati (sekitar 605 gram) choi sum dan setengah kati daging babi yang sedikit lemaknya. Ikuti daftar ini saja, tidak perlu membeli lebih.",en:"Please buy one catty (about 605 g) of choi sum and half a catty of lean pork at the market today. Just follow this list, no need to buy extra."},
+{id:"mk02",cat:"market",icon:"🐟",dir:"employer",verify:true,yue:"買魚嗰陣唔該揀新鮮啲嘅，問清楚幾多錢一兩先買；如果太貴，唔使勉強買，返嚟話我知就得。",jp:"maai5 jyu4 go2 zan6 m4 goi1 gaan2 san1 sin1 di1 ge3 man6 cing1 co2 gei2 do1 cin4 jat1 loeng2 sin1 maai5 jyu4 gwo2 taai3 gwai3 m4 sai2 min5 koeng5 maai5 faan1 lei4 waa6 ngo5 zi1 zau6 dak1",tl:"Kapag bibili po ng isda, pakipili ang mas sariwa at itanong muna kung magkano bawat tael (mga 38 gramo) bago bilhin. Kung masyadong mahal, hindi po kailangang piliting bilhin; pakisabi na lang po sa akin pagbalik ninyo.",idn:"Saat membeli ikan, tolong pilih yang lebih segar dan tanyakan dulu harganya per tael (sekitar 38 gram) sebelum membeli. Jika terlalu mahal, tidak perlu dipaksakan; beri tahu saya saja setelah pulang.",en:"When buying fish, please choose fresher ones and ask the price per tael (about 38 g) before buying. If it is too expensive, there is no need to force the purchase; just let me know when you return."},
+{id:"mk03",cat:"market",icon:"🧊",dir:"employer",yue:"我啱啱睇過雪櫃，入面冇乜餸喇；唔該你睇下清單，今晚煮簡單啲就得，唔使煮太多。",jp:"ngo5 ngaam1 ngaam1 tai2 gwo3 syut3 gwai6 jap6 min6 mou5 mat1 sung3 laa3 m4 goi1 nei5 tai2 haa5 cing1 daan1 gam1 maan5 zyu2 gaan2 daan1 di1 zau6 dak1 m4 sai2 zyu2 taai3 do1",tl:"Tiningnan ko lang po ang refrigerator at halos wala nang sangkap na mailuluto sa loob. Pakitingnan po ang listahan; simple lang po ang lutuin ngayong gabi at hindi kailangang marami.",idn:"Saya baru saja melihat kulkas dan di dalamnya hampir tidak ada bahan makanan. Tolong lihat daftarnya; masak yang sederhana saja malam ini, tidak perlu terlalu banyak.",en:"I just checked the fridge and there are hardly any ingredients left inside. Please check the list; just cook something simple tonight, no need to cook a lot."},
+{id:"mk04",cat:"market",icon:"💬",dir:"helper",verify:true,yue:"唔好意思，呢個價錢有啲貴，可唔可以平少少？我要一斤，唔該晒。",jp:"m4 hou2 ji3 si1 ni1 go3 gaa3 cin4 jau5 di1 gwai3 ho2 m4 ho2 ji5 peng4 siu2 siu2 ngo5 jiu3 jat1 gan1 m4 goi1 saai3",tl:"Pasensya na po, medyo mahal po ang presyong ito. Maaari po bang bawasan nang kaunti? Isang jin po ang kukunin ko. Salamat po.",idn:"Maaf, harganya agak mahal. Bisakah dikurangi sedikit? Saya mau satu kati. Terima kasih.",en:"Excuse me, this price is a bit high. Could you lower it a little? I would like one catty. Thank you."},
+{id:"mk05",cat:"market",icon:"👛",dir:"helper",yue:"唔好意思，啱啱買餸啲錢唔夠，我買少咗一樣；唔該你話我知，聽日使唔使補買？",jp:"m4 hou2 ji3 si1 ngaam1 ngaam1 maai5 sung3 di1 cin4 m4 gau3 ngo5 maai5 siu2 zo2 jat1 joeng6 m4 goi1 nei5 waa6 ngo5 zi1 ting1 jat6 sai2 m4 sai2 bou2 maai5",tl:"Pasensya na po, kulang po ang perang pambili kanina, kaya may isang item po akong hindi nabili. Pakisabi po sa akin kung kailangan ko itong bilhin bukas.",idn:"Maaf, uang belanja tadi kurang, jadi ada satu barang yang tidak saya beli. Tolong beri tahu saya apakah barang itu perlu saya belikan besok.",en:"Sorry, the shopping money was not enough just now, so I left one item unbought. Please let me know whether I should buy it tomorrow."},
+{id:"mk06",cat:"market",icon:"💵",dir:"helper",yue:"唔該，我俾咗一百蚊，應該找返幾多錢呀？我想數清楚先走，唔該晒。",jp:"m4 goi1 ngo5 bei2 zo2 jat1 baak3 man1 jing1 goi1 zaau2 faan1 gei2 do1 cin4 aa3 ngo5 soeng2 sou2 cing1 co2 sin1 zau2 m4 goi1 saai3",tl:"Pasensya na po, nagbayad po ako ng 100 Hong Kong dollars. Magkano po dapat ang sukli? Gusto ko pong bilangin muna ito nang mabuti bago umalis. Salamat po.",idn:"Maaf, saya membayar 100 dolar Hong Kong. Berapa seharusnya uang kembaliannya? Saya ingin menghitungnya dengan teliti dulu sebelum pergi. Terima kasih.",en:"Excuse me, I paid HK$100. How much change should I get? I would like to count it carefully before leaving. Thank you."},
+{id:"mk07",cat:"market",icon:"⚖️",dir:"both",verify:true,yue:"呢度係一斤定一斤半呀？唔該磅清楚啲，我哋跟清單買。",jp:"ni1 dou6 hai6 jat1 gan1 ding6 jat1 gan1 bun3 aa3 m4 goi1 bong6 cing1 co2 di1 ngo5 dei6 gan1 cing1 daan1 maai5",tl:"Isang jin po ba ito o isa't kalahating jin? Pakitimbang po nang mabuti; bibili po kami ayon sa listahan.",idn:"Ini satu kati atau satu setengah kati? Tolong timbang dengan jelas; kami membeli sesuai daftar.",en:"Is this one catty or one and a half catties? Please weigh it clearly; we are buying according to the list."},
+{id:"mk08",cat:"market",icon:"🥬",dir:"both",yue:"呢啲菜新唔新鮮呀？如果唔新鮮，我哋揀第二檔，唔使急。",jp:"ni1 di1 coi3 san1 m4 san1 sin1 aa3 jyu4 gwo2 m4 san1 sin1 ngo5 dei6 gaan2 dai6 ji6 dong3 m4 sai2 gap1",tl:"Sariwa po ba ang mga gulay na ito? Kung hindi po sariwa, sa ibang puwesto na lang po kami pipili; hindi po kailangang magmadali.",idn:"Apakah sayuran ini segar? Jika tidak segar, kami akan memilih di lapak lain saja; tidak perlu terburu-buru.",en:"Are these vegetables fresh? If they are not fresh, we will choose another stall; there is no need to hurry."},
+{id:"mk09",cat:"market",icon:"📝",dir:"both",yue:"我哋一齊對下清單，買齊先俾錢，好唔好？",jp:"ngo5 dei6 jat1 cai4 deoi3 haa5 cing1 daan1 maai5 cai4 sin1 bei2 cin4 hou2 m4 hou2",tl:"Sabay po nating suriin ang listahan. Kapag kumpleto na po ang mga bibilhin, saka po tayo magbayad, ayos po ba?",idn:"Mari kita periksa daftarnya bersama. Setelah semua barang terbeli, baru kita bayar, bagaimana?",en:"Let us check the list together. We will pay once everything has been bought, okay?"}
 ];
 
 var QUICK = [
-{id:"q-yes",icon:"✅",yue:"係呀",tl:"Oo po",idn:"Iya",en:"Yes"},
-{id:"q-no",icon:"🚫",yue:"唔係",tl:"Hindi po",idn:"Bukan",en:"No"},
-{id:"q-understand",icon:"💡",yue:"明白",tl:"Naiintindihan ko po",idn:"Saya paham",en:"I understand"},
-{id:"q-notunderstand",icon:"❓",yue:"唔明",tl:"Hindi ko po naiintindihan",idn:"Saya tidak paham",en:"I do not understand"},
-{id:"q-wait",icon:"⏳",yue:"等一陣",tl:"Sandali lang po",idn:"Tunggu sebentar",en:"Please wait a moment"},
-{id:"q-repeat",icon:"🔁",yue:"再講一次",tl:"Pakiulit po",idn:"Tolong ulangi",en:"Please say it again"},
-{id:"q-write",icon:"✍️",yue:"寫低俾我睇",tl:"Pakisulat po para makita ko",idn:"Tolong tuliskan agar saya bisa membacanya",en:"Please write it down for me"},
-{id:"q-slowly",icon:"🐢",yue:"慢慢講，唔該",tl:"Pakidahan-dahan po ang pagsasalita, salamat",idn:"Tolong bicara perlahan, terima kasih",en:"Please speak slowly, thank you"},
-{id:"q-thanks",icon:"🙏",yue:"多謝",tl:"Maraming salamat po",idn:"Terima kasih banyak",en:"Thank you very much"},
-{id:"q-sorry",icon:"🌸",yue:"唔好意思",tl:"Pasensya na po",idn:"Maaf",en:"Sorry / excuse me"}
+{id:"q-yes",icon:"✅",yue:"係呀",jp:"hai6 aa3",tl:"Oo po",idn:"Iya",en:"Yes"},
+{id:"q-no",icon:"🚫",yue:"唔係",jp:"m4 hai6",tl:"Hindi po",idn:"Bukan",en:"No"},
+{id:"q-understand",icon:"💡",yue:"明白",jp:"ming4 baak6",tl:"Naiintindihan ko po",idn:"Saya paham",en:"I understand"},
+{id:"q-notunderstand",icon:"❓",yue:"唔明",jp:"m4 ming4",tl:"Hindi ko po naiintindihan",idn:"Saya tidak paham",en:"I do not understand"},
+{id:"q-wait",icon:"⏳",yue:"等一陣",jp:"dang2 jat1 zan6",tl:"Sandali lang po",idn:"Tunggu sebentar",en:"Please wait a moment"},
+{id:"q-repeat",icon:"🔁",yue:"再講一次",jp:"zoi3 gong2 jat1 ci3",tl:"Pakiulit po",idn:"Tolong ulangi",en:"Please say it again"},
+{id:"q-write",icon:"✍️",yue:"寫低俾我睇",jp:"se2 dai1 bei2 ngo5 tai2",tl:"Pakisulat po para makita ko",idn:"Tolong tuliskan agar saya bisa membacanya",en:"Please write it down for me"},
+{id:"q-slowly",icon:"🐢",yue:"慢慢講，唔該",jp:"maan6 maan6 gong2 m4 goi1",tl:"Pakidahan-dahan po ang pagsasalita, salamat",idn:"Tolong bicara perlahan, terima kasih",en:"Please speak slowly, thank you"},
+{id:"q-thanks",icon:"🙏",yue:"多謝",jp:"do1 ze6",tl:"Maraming salamat po",idn:"Terima kasih banyak",en:"Thank you very much"},
+{id:"q-sorry",icon:"🌸",yue:"唔好意思",jp:"m4 hou2 ji3 si1",tl:"Pasensya na po",idn:"Maaf",en:"Sorry / excuse me"}
 ];
 var I18N = {
 'zh-HK': {
@@ -580,7 +618,7 @@ var I18N = {
   modeGeneralOn:'一般模式：大字大掣，少步驟', modeAdvancedOn:'進階模式：自訂圖卡同設定開咗',
   heroTitle:'撳一張卡，俾對方睇，或者讀出嚟。',
   heroBody:'廣東話、Tagalog、Bahasa Indonesia 三語對照，僱主同姐姐都可以主動開口。唔使帳號，資料只存喺呢部裝置。',
-  searchLabel:'搜尋圖卡', searchPh:'搜尋：食飯、休息、唔舒服…',
+  searchLabel:'搜尋圖卡', searchPh:'搜尋：食飯、休息、m goi…',
   emptyText:'搵唔到圖卡，試下其他字，或者揀「全部」。', resultCount:'共 {n} 張圖卡',
   navCards:'圖卡', navFav:'收藏', navCustom:'自訂', navSettings:'設定', navAbout:'說明',
   recentTitle:'最近用過', favEmpty:'未有收藏。開一張卡，撳「加入收藏」。', recentEmpty:'未用過圖卡。',
@@ -631,6 +669,16 @@ var I18N = {
   reportCard:'邊張卡', reportText:'你嘅建議講法', reportSave:'儲存回報', reportExport:'匯出回報 JSON',
   reportEmpty:'未有回報記錄。', reportSaved:'已儲存回報（只存裝置）', reportNeedText:'請寫低你嘅建議先',
   reportDel:'刪除回報', confirmDelReport:'真係刪除呢條回報？', reportThis:'回報譯文', reportExported:'已匯出回報檔',
+  cat_market:'買餸街市', showJyutping:'顯示粵語拼音', showJyutpingDesc:'廣東話句下面加 Jyutping 拼音連聲調，方便跟讀',
+  printJyutping:'列印包拼音', printJyutpingDesc:'印出嚟嘅圖卡包唔包粵語拼音',
+  cfJp:'粵語拼音 Jyutping（可選，例：nei5 hou2）',
+  jpTitle:'粵語拼音 Jyutping 點讀',
+  jpBody:'拼音寫喺廣東話句下面，尾數係聲調：1 高平、2 高升、3 中平、4 低降、5 低升、6 低平。例：你好 nei5 hou2、唔該 m4 goi1、多謝 do1 ze6。撳朗讀掣聽一次，再跟住慢慢讀。',
+  jpNote:'拼音按香港粵語常用讀音核對；個別字有多個讀音，已經按句意揀咗最啱嘅一個。如發現讀音唔啱，可以用下面回報話我哋知。',
+  ngoTitle:'社區支援機構（以機構官網為準）',
+  ngoNote:'資料核實日期 2026-12-20。呢啲機構提供財務教育、權益支援、庇護轉介等服務；本程式只提供連結，唔提供法律意見。緊急情況請打 999。',
+  trialTitle:'真人試用小任務（自願）',
+  trialBody:'僱主同姐姐各試 5 分鐘：① 揀一張卡俾對方睇；② 撳朗讀同慢慢讀；③ 用面對面分屏傾一句；④ 用拼音搜尋（例：m goi）搵卡；⑤ 講一張你最想加嘅卡。回饋只問邊度唔明、邊句唔自然，唔收集對話內容，唔使留名。',
   updateTitle:'有新版本', updateNow:'而家更新', updateLater:'稍後 7 日', updateSkip:'跳過呢版'
 },
 'zh-CN': {
@@ -638,7 +686,7 @@ var I18N = {
   modeGeneralOn:'一般模式：大字大按钮，少步骤', modeAdvancedOn:'进阶模式：自订图卡和设定已开启',
   heroTitle:'点一张卡，给对方看，或者读出来。',
   heroBody:'广东话、Tagalog、Bahasa Indonesia 三语对照，雇主和姐姐都可以主动开口。不用账号，资料只存在这部装置。',
-  searchLabel:'搜寻图卡', searchPh:'搜寻：吃饭、休息、不舒服…',
+  searchLabel:'搜寻图卡', searchPh:'搜寻：吃饭、休息、m goi…',
   emptyText:'找不到图卡，试试其他字，或者选「全部」。', resultCount:'共 {n} 张图卡',
   navCards:'图卡', navFav:'收藏', navCustom:'自订', navSettings:'设定', navAbout:'说明',
   recentTitle:'最近用过', favEmpty:'未有收藏。开一张卡，点「加入收藏」。', recentEmpty:'未用过图卡。',
@@ -689,6 +737,16 @@ var I18N = {
   reportCard:'哪张卡', reportText:'你的建议讲法', reportSave:'储存回报', reportExport:'汇出回报 JSON',
   reportEmpty:'未有回报记录。', reportSaved:'已储存回报（只存装置）', reportNeedText:'请先写下你的建议',
   reportDel:'删除回报', confirmDelReport:'真的删除这条回报？', reportThis:'回报译文', reportExported:'已汇出回报档',
+  cat_market:'买菜街市', showJyutping:'显示粤语拼音', showJyutpingDesc:'广东话句下面加 Jyutping 拼音连声调，方便跟读',
+  printJyutping:'列印包拼音', printJyutpingDesc:'印出来的图卡包不包粤语拼音',
+  cfJp:'粤语拼音 Jyutping（可选，例：nei5 hou2）',
+  jpTitle:'粤语拼音 Jyutping 怎样读',
+  jpBody:'拼音写在广东话句下面，尾数是声调：1 高平、2 高升、3 中平、4 低降、5 低升、6 低平。例：你好 nei5 hou2、唔该 m4 goi1、多谢 do1 ze6。点朗读按钮听一次，再跟着慢慢读。',
+  jpNote:'拼音按香港粤语常用读音核对；个别字有多个读音，已经按句意选了最合适的一个。如发现读音不对，可以用下面回报告诉我们。',
+  ngoTitle:'社区支援机构（以机构官网为准）',
+  ngoNote:'资料核实日期 2026-12-20。这些机构提供财务教育、权益支援、庇护转介等服务；本程式只提供连结，不提供法律意见。紧急情况请打 999。',
+  trialTitle:'真人试用小任务（自愿）',
+  trialBody:'雇主和姐姐各试 5 分钟：① 选一张卡给对方看；② 点朗读和慢慢读；③ 用面对面分屏讲一句；④ 用拼音搜寻（例：m goi）找卡；⑤ 说一张你最想加的卡。回馈只问哪里不明白、哪句不自然，不收集对话内容，不用留名。',
   updateTitle:'有新版本', updateNow:'现在更新', updateLater:'稍后 7 日', updateSkip:'跳过这版'
 },
 'en': {
@@ -696,7 +754,7 @@ var I18N = {
   modeGeneralOn:'Simple mode: big text, big buttons, fewer steps', modeAdvancedOn:'Advanced mode: custom cards and settings on',
   heroTitle:'Tap a card, show it, or have it read aloud.',
   heroBody:'Cantonese, Tagalog and Bahasa Indonesia side by side. Employer and helper can both start the conversation. No account; data stays on this device.',
-  searchLabel:'Search cards', searchPh:'Search: eat, rest, unwell…',
+  searchLabel:'Search cards', searchPh:'Search: eat, rest, m goi…',
   emptyText:'No cards found. Try another word, or choose All.', resultCount:'{n} cards',
   navCards:'Cards', navFav:'Saved', navCustom:'Custom', navSettings:'Settings', navAbout:'About',
   recentTitle:'Recently used', favEmpty:'Nothing saved yet. Open a card and tap Add to saved.', recentEmpty:'No cards used yet.',
@@ -747,6 +805,16 @@ var I18N = {
   reportCard:'Which card', reportText:'Your suggested wording', reportSave:'Save report', reportExport:'Export reports JSON',
   reportEmpty:'No reports yet.', reportSaved:'Report saved (device only)', reportNeedText:'Please write your suggestion first',
   reportDel:'Delete report', confirmDelReport:'Delete this report?', reportThis:'Report translation', reportExported:'Reports exported',
+  cat_market:'Market & groceries', showJyutping:'Show Cantonese Jyutping', showJyutpingDesc:'Jyutping romanisation with tone numbers under each Cantonese phrase',
+  printJyutping:'Include Jyutping when printing', printJyutpingDesc:'Whether printed cards include Cantonese Jyutping',
+  cfJp:'Cantonese Jyutping (optional, e.g. nei5 hou2)',
+  jpTitle:'How to read Jyutping',
+  jpBody:'Jyutping sits under each Cantonese phrase; the final number is the tone: 1 high level, 2 high rising, 3 mid level, 4 low falling, 5 low rising, 6 low level. Examples: 你好 nei5 hou2, 唔該 m4 goi1, 多謝 do1 ze6. Tap read-aloud, then repeat slowly.',
+  jpNote:'Jyutping follows common Hong Kong Cantonese readings; where a character has several readings, the one fitting the sentence was chosen. Please report any reading that sounds wrong below.',
+  ngoTitle:'Community support organisations (official sites prevail)',
+  ngoNote:'Checked 2026-12-20. These organisations offer financial education, rights support and shelter referrals; this app only links to them and gives no legal advice. In an emergency call 999.',
+  trialTitle:'Try-it tasks (voluntary)',
+  trialBody:'Employer and helper, 5 minutes each: 1) pick a card and show it; 2) tap read-aloud and slow reading; 3) say one phrase face-to-face; 4) search by Jyutping (e.g. m goi); 5) name one card you wish existed. Feedback only asks what was unclear or unnatural — no conversations collected, no names needed.',
   updateTitle:'New version available', updateNow:'Update now', updateLater:'Remind in 7 days', updateSkip:'Skip this version'
 }
 };
@@ -754,9 +822,17 @@ var OFFICIAL_LINKS = [
 {name:{'zh-HK':'勞工處外籍家庭傭工專題網站','zh-CN':'劳工处外籍家庭佣工专题网站','en':'Labour Department — Foreign Domestic Helpers portal'},url:'https://www.fdh.labour.gov.hk/tc/home.html'},
 {name:{'zh-HK':'勞工處《外籍家庭傭工廣東話手冊》','zh-CN':'劳工处《外籍家庭佣工广东话手册》','en':'Labour Department — Cantonese handbook for FDHs'},url:'https://www.fdh.labour.gov.hk/tc/clm.html'},
 {name:{'zh-HK':'勞工處：外籍家庭傭工僱傭事宜','zh-CN':'劳工处：外籍家庭佣工雇佣事宜','en':'Labour Department — Employment of FDHs'},url:'https://www.labour.gov.hk/tc/plan/iwFDH.htm'},
-{name:{'zh-HK':'入境事務處：外籍家庭傭工網上服務','zh-CN':'入境事务处：外籍家庭佣工网上服务','en':'Immigration Department — FDH online services'},url:'http://www.immd.gov.hk/hkt/fdh.html'}
+{name:{'zh-HK':'入境事務處：外籍家庭傭工網上服務','zh-CN':'入境事务处：外籍家庭佣工网上服务','en':'Immigration Department — FDH online services'},url:'http://www.immd.gov.hk/hkt/fdh.html'},
+{name:{'zh-HK':'勞工處外傭專線 2157 9537（24 小時）','zh-CN':'劳工处外佣专线 2157 9537（24 小时）','en':'Labour Department FDH hotline 2157 9537 (24h)'},url:'https://www.fdh.labour.gov.hk/tc/contact_us.html'}
+];
+var NGO_LINKS = [
+{name:{'zh-HK':'Enrich HK — 財務教育（英／Tagalog／Bahasa）','zh-CN':'Enrich HK — 财务教育（英／Tagalog／Bahasa）','en':'Enrich HK — financial education (EN/Tagalog/Bahasa)'},url:'https://www.enrichhk.org/resources-for-domestic-worker'},
+{name:{'zh-HK':'外勞事工中心 Mission for Migrant Workers','zh-CN':'外劳事工中心 Mission for Migrant Workers','en':'Mission for Migrant Workers'},url:'https://www.migrants.net/who-we-are'},
+{name:{'zh-HK':'白恩逢之家 Bethune House — 緊急庇護','zh-CN':'白恩逢之家 Bethune House — 紧急庇护','en':'Bethune House — emergency shelter'},url:'https://bethunehouse.org/'},
+{name:{'zh-HK':'HELP for Domestic Workers — 權益支援','zh-CN':'HELP for Domestic Workers — 权益支援','en':'HELP for Domestic Workers — rights support'},url:'https://helpfordomesticworkers.org/contact/'}
 ];
 function cardText(card, lang){ return (card && card[lang]) || ''; }
+function normJp(x){ return String(x || '').toLowerCase().replace(/[1-6]/g, '').replace(/[^a-z]/g, ''); }
 function filterCards(cards, opt){
   opt = opt || {};
   var cat = opt.cat || 'all', dir = opt.dir || 'all', q = (opt.query || '').trim().toLowerCase();
@@ -764,8 +840,9 @@ function filterCards(cards, opt){
     if (cat !== 'all' && c.cat !== cat) return false;
     if (dir !== 'all' && c.dir !== 'both' && c.dir !== dir) return false;
     if (q){
-      var hay = [c.yue, c.tl, c.idn, c.en, c.icon].join(' ').toLowerCase();
-      if (hay.indexOf(q) === -1) return false;
+      var hay = [c.yue, c.jp, c.tl, c.idn, c.en, c.icon].join(' ').toLowerCase();
+      var qn = normJp(q);
+      if (hay.indexOf(q) === -1 && !(qn && normJp(c.jp).indexOf(qn) >= 0)) return false;
     }
     return true;
   });
@@ -783,6 +860,7 @@ function sanitizeCustom(c, makeId){
     cat: 'custom', icon: String(c.icon || '💬').slice(0, 8) || '💬',
     dir: ['both','employer','helper'].indexOf(c.dir) >= 0 ? c.dir : 'both',
     yue: String(c.yue || '').trim().slice(0, 120),
+    jp: String(c.jp || '').trim().slice(0, 200),
     tl: String(c.tl || '').trim().slice(0, 160),
     idn: String(c.idn || '').trim().slice(0, 160),
     en: String(c.en || '').trim().slice(0, 160)
@@ -825,6 +903,7 @@ function buildExport(state){
     combos: state.combos || [], reports: state.reports || [],
     settings: { showLang: state.settings.showLang, bigFont: !!state.settings.bigFont,
       contrast: !!state.settings.contrast, reduceMotion: !!state.settings.reduceMotion,
+      showJyutping: state.settings.showJyutping !== false, printJyutping: state.settings.printJyutping !== false,
       rate: state.settings.rate }
   }, null, 2);
 }
@@ -854,7 +933,7 @@ if (typeof module !== 'undefined' && module.exports){
   module.exports = { APP_VERSION: APP_VERSION, CATS: CATS, CARDS: CARDS, QUICK: QUICK, I18N: I18N,
     STRIP_MAX: STRIP_MAX, stripAdd: stripAdd, stripRemove: stripRemove,
     sanitizeCombo: sanitizeCombo, sanitizeReport: sanitizeReport, buildReportsExport: buildReportsExport,
-    OFFICIAL_LINKS: OFFICIAL_LINKS, filterCards: filterCards, validateCustomCard: validateCustomCard,
+    OFFICIAL_LINKS: OFFICIAL_LINKS, NGO_LINKS: NGO_LINKS, normJp: normJp, filterCards: filterCards, validateCustomCard: validateCustomCard,
     sanitizeCustom: sanitizeCustom, buildExport: buildExport, parseImport: parseImport,
     compareVersion: compareVersion, shouldCheckUpdate: shouldCheckUpdate };
 }
@@ -871,7 +950,7 @@ var state = {
   cat: 'all', dir: 'all', query: '', view: 'cards',
   favs: load('favs', []), recent: load('recent', []),
   customCards: load('customCards', []),
-  settings: Object.assign({showLang:'both', bigFont:false, contrast:false, reduceMotion:false, rate:1}, load('settings', {})),
+  settings: Object.assign({showLang:'both', bigFont:false, contrast:false, reduceMotion:false, rate:1, showJyutping:true, printJyutping:true}, load('settings', {})),
   strip: load('strip', []), combos: load('combos', []), reports: load('reports', []),
   stripLang: load('stripLang', 'yue'),
   face: { on:false, lang:'tl', swapped:false }, isQuick: false, speakingStrip: false,
@@ -918,7 +997,8 @@ function cardHTML(c){
   return '<button type="button" class="card" data-card="' + esc(c.id) + '" aria-label="' + esc(c.yue) + '">'
     + (fav ? '<span class="favmark" aria-hidden="true">★</span>' : '')
     + '<span class="icon" aria-hidden="true">' + esc(c.icon) + '</span>'
-    + '<span class="yue" lang="zh-Hant-HK">' + esc(c.yue) + '</span>' + lines
+    + '<span class="yue" lang="zh-Hant-HK">' + esc(c.yue) + '</span>'
+    + (state.settings.showJyutping && c.jp ? '<span class="jp" lang="yue-Latn">' + esc(c.jp) + '</span>' : '') + lines
     + (c.verify ? '<span class="verify-badge">⚠ ' + esc(t('verifyBadge')) + '</span>' : '') + '</button>';
 }
 function renderGrid(el, cards){ el.innerHTML = cards.map(cardHTML).join(''); }
@@ -1032,6 +1112,10 @@ function renderOfficial(){
   $('officialLinks').innerHTML = OFFICIAL_LINKS.map(function(l){
     return '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name[state.lang] || l.name['zh-HK']) + '</a></li>';
   }).join('');
+  var ngo = $('ngoLinks');
+  if (ngo) ngo.innerHTML = NGO_LINKS.map(function(l){
+    return '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name[state.lang] || l.name['zh-HK']) + '</a></li>';
+  }).join('');
 }
 function applyI18n(){
   document.documentElement.lang = state.lang === 'zh-HK' ? 'zh-Hant-HK' : (state.lang === 'zh-CN' ? 'zh-Hans' : 'en');
@@ -1053,6 +1137,9 @@ function applySettings(){
   $('swBigFont').setAttribute('aria-checked', String(!!state.settings.bigFont));
   $('swContrast').setAttribute('aria-checked', String(!!state.settings.contrast));
   $('swMotion').setAttribute('aria-checked', String(!!state.settings.reduceMotion));
+  $('swJyutping').setAttribute('aria-checked', String(state.settings.showJyutping !== false));
+  $('swPrintJyutping').setAttribute('aria-checked', String(state.settings.printJyutping !== false));
+  document.body.classList.toggle('print-jp', state.settings.printJyutping !== false);
   $('rateRange').value = state.settings.rate;
   $('rateVal').textContent = Number(state.settings.rate).toFixed(1);
   save('settings', state.settings); save('mode', state.mode); save('lang', state.lang);
@@ -1090,6 +1177,8 @@ function showOverlayCard(c){
   exitFace();
   $('showIcon').textContent = c.icon;
   $('showYue').textContent = c.yue;
+  $('showJp').textContent = c.jp || '';
+  $('showJp').hidden = !(state.settings.showJyutping && c.jp);
   $('showTl').textContent = c.tl || '—';
   $('showIdn').textContent = c.idn || '—';
   var show = state.settings.showLang;
@@ -1116,6 +1205,10 @@ function renderFace(){
   $('faceBottomLang').textContent = LANG_NAME[botKind];
   $('faceTopTxt').textContent = c[topKind] || '—';
   $('faceBottomTxt').textContent = c[botKind] || '—';
+  $('faceTopJp').textContent = topKind === 'yue' ? (c.jp || '') : '';
+  $('faceTopJp').hidden = !(topKind === 'yue' && state.settings.showJyutping && c.jp);
+  $('faceBottomJp').textContent = botKind === 'yue' ? (c.jp || '') : '';
+  $('faceBottomJp').hidden = !(botKind === 'yue' && state.settings.showJyutping && c.jp);
   $('faceTopTxt').lang = SPEECH_LANG[topKind];
   $('faceBottomTxt').lang = SPEECH_LANG[botKind];
   $('faceTopSpeak').setAttribute('aria-label', t('speak') + '：' + LANG_NAME[topKind]);
@@ -1209,7 +1302,7 @@ document.addEventListener('click', function(e){
   if (editBtn){
     var c = findCard(editBtn.getAttribute('data-edit')); if (!c) return;
     state.editingId = c.id;
-    $('cfIcon').value = c.icon; $('cfYue').value = c.yue; $('cfTl').value = c.tl;
+    $('cfIcon').value = c.icon; $('cfYue').value = c.yue; $('cfJp').value = c.jp || ''; $('cfTl').value = c.tl;
     $('cfIdn').value = c.idn; $('cfEn').value = c.en; $('cfDir').value = c.dir;
     $('customFormTitle').textContent = t('customEdit');
     $('cfCancel').hidden = false;
@@ -1303,7 +1396,7 @@ document.addEventListener('keydown', function(e){
 function makeId(){ return 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); }
 $('customForm').addEventListener('submit', function(e){
   e.preventDefault();
-  var c = sanitizeCustom({ id: state.editingId || '', icon: $('cfIcon').value, yue: $('cfYue').value,
+  var c = sanitizeCustom({ id: state.editingId || '', icon: $('cfIcon').value, yue: $('cfYue').value, jp: $('cfJp').value,
     tl: $('cfTl').value, idn: $('cfIdn').value, en: $('cfEn').value, dir: $('cfDir').value }, makeId);
   if (validateCustomCard(c)){ toast(t('customInvalid')); return; }
   if (state.editingId) state.customCards = state.customCards.map(function(x){ return x.id === c.id ? c : x; });
@@ -1349,9 +1442,9 @@ $('importFile').addEventListener('change', function(e){
   });
 });
 $('showLangSel').addEventListener('change', function(e){ state.settings.showLang = e.target.value; applySettings(); renderCards(); });
-[['swBigFont','bigFont'],['swContrast','contrast'],['swMotion','reduceMotion']].forEach(function(pair){
+[['swBigFont','bigFont'],['swContrast','contrast'],['swMotion','reduceMotion'],['swJyutping','showJyutping'],['swPrintJyutping','printJyutping']].forEach(function(pair){
   $(pair[0]).addEventListener('click', function(){
-    state.settings[pair[1]] = !state.settings[pair[1]]; applySettings();
+    state.settings[pair[1]] = !state.settings[pair[1]]; applySettings(); renderCards(); renderFavRecent();
   });
 });
 $('rateRange').addEventListener('input', function(e){
@@ -1385,8 +1478,8 @@ function checkUpdate(){
 function runAutotest(){
   var results = [];
   function ok(cond, name){ results.push((cond ? 'PASS' : 'FAIL') + ' ' + name); }
-  ok(CARDS.length >= 96, 'cards>=96 got ' + CARDS.length);
-  ok(['clinic','pickup','festival','repair'].every(function(cat){
+  ok(CARDS.length >= 104, 'cards>=104 got ' + CARDS.length);
+  ok(['clinic','pickup','festival','repair','market'].every(function(cat){
     return CARDS.filter(function(c){ return c.cat === cat; }).length >= 6; }), 'scene packs >=6 each');
   ok(QUICK.length >= 8 && QUICK.every(function(q){ return q.yue && q.tl && q.idn && q.en; }), 'quick replies >=8 four-lang');
   ok(document.querySelectorAll('#quickScroll [data-quick]').length >= 8, 'quick row rendered');
@@ -1401,6 +1494,10 @@ function runAutotest(){
   ok(['emg-999','emg-sick','emg-rest'].every(function(id){ return !!findCard(id); }), 'emergency quick cards exist');
   ok(filterCards(allCards(), {dir:'helper'}).length >= 20, 'helper-direction cards>=20');
   ok(filterCards(allCards(), {query:'999'}).length >= 1, 'search 999');
+  ok(CARDS.every(function(c){ return !!c.jp; }) && QUICK.every(function(q){ return !!q.jp; }), 'all cards+quick have jyutping');
+  ok(filterCards(allCards(), {query:'m goi'}).length >= 1, 'jyutping search m goi');
+  ok(filterCards(allCards(), {query:'m4goi1'}).length >= 1, 'jyutping search with tones');
+  ok(document.querySelectorAll('#cardGrid .jp').length > 0, 'jyutping shown on cards');
   var langs = Object.keys(I18N);
   var base = Object.keys(I18N['zh-HK']).sort().join(',');
   ok(langs.every(function(l){ return Object.keys(I18N[l]).sort().join(',') === base; }), 'i18n keys equal');

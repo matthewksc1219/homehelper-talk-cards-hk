@@ -9,9 +9,10 @@ Live: https://matthewksc1219.github.io/homehelper-talk-cards-hk/
 A daily-communication bridge between official handbooks and translator apps: no teaching, no management, no monitoring — just helping people who share a home understand each other with respect.
 
 - Two-way phrases: what the employer wants to say, and what the helper wants to say (rest, feeling unwell, contacting family, asking for help)
-- Eight categories plus four scene packs (clinic visits, pick-up & walks, festivals & holidays, home repairs) — 96 cards, big icons and text, tap for full-screen
+- Eight categories plus five scene packs (clinic visits, pick-up & walks, festivals & holidays, home repairs, market & groceries) — 105 cards, big icons and text, tap for full-screen
 - Face-to-face split screen: top half upside down for the other person, bottom half for you, both can read aloud; ⚡ 10 quick replies, one tap to full-screen big text
 - Sentence strip (Advanced): read several cards in order, save combos; 🐢 slow read-aloud for shadowing; translation reports stay on device, exportable as JSON
+- Cantonese Jyutping with tone numbers on every card (toggle, Jyutping search, optional in print); NGO resource links (verified official URLs)
 - Read aloud with built-in device voices (Cantonese zh-HK, Tagalog fil-PH, Bahasa id-ID; availability depends on the device)
 - Search, saved cards, recently used, custom cards (JSON export/import), print cards for the fridge door
 - Simple mode (big text/buttons) + Advanced mode (custom cards, settings); large text, high contrast, reduce motion, speech rate
