@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>家傭溝通圖卡 HomeHelper Talk Cards HK</title>
+<meta name="description" content="圖卡配合廣東話、Tagalog、Bahasa Indonesia 雙向溝通，尊重外傭勞工。冇廣告、開源、本地優先。">
+<meta name="theme-color" content="#0e6b5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<style>
+:root{
+  --bg:#f4f7f5; --surface:#ffffff; --surface2:#eaf2ee; --text:#17302a; --muted:#4d665e;
+  --accent:#0e6b5c; --accent2:#e8842c; --on-accent:#ffffff; --border:#cfddd6;
+  --danger:#b3261e; --danger-bg:#fdeceb; --focus:#b35c00; --radius:18px;
+  --fs:18px; --card-min:150px; --tap:52px;
+}
+body.advanced{ --fs:16px; --card-min:132px; --tap:46px; }
+body.bigfont{ --fs:21px; }
+body.bigfont.advanced{ --fs:19px; }
+body.contrast{
+  --bg:#ffffff; --surface:#ffffff; --surface2:#e8e8e8; --text:#000000; --muted:#222222;
+  --accent:#00473c; --accent2:#8a4200; --border:#333333; --danger:#8f1008; --danger-bg:#ffffff; --focus:#000000;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body.reduce-motion{scroll-behavior:auto}
+body.reduce-motion *{transition:none!important;animation:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-size:var(--fs);
+  font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.55;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--on-accent);padding:12px 18px;z-index:99}
+.skip:focus{left:8px;top:8px}
+header{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--border);
+  padding:8px 14px calc(8px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header img{width:40px;height:40px;flex:none}
+.titlebox{flex:1 1 160px;min-width:0}
+h1{font-size:1.12em;margin:0;line-height:1.25}
+.subtitle{font-size:.78em;color:var(--muted);margin:0}
+.headctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:2px solid var(--accent);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+select,input[type="search"],input[type="text"],textarea{font:inherit;color:var(--text);background:var(--surface);
+  border:2px solid var(--border);border-radius:12px;padding:10px 12px;min-height:var(--tap)}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 110px}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.hero p{margin:0 0 6px}
+.hero .big{font-size:1.25em;font-weight:700}
+.emergency-strip{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.emergency-strip button{flex:1 1 150px;min-height:60px;border-radius:var(--radius);border:2px solid var(--danger);
+  background:var(--danger-bg);color:var(--danger);font-weight:800;font-size:1.05em;padding:10px}
+.dirbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.dirbar button{flex:1 1 30%;min-height:var(--tap);border-radius:999px;border:2px solid var(--accent);
+  background:var(--surface);font-weight:700;padding:8px 10px}
+.dirbar button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.searchrow{display:flex;gap:8px;margin:0 0 12px}
+.searchrow input{flex:1;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.chips button{flex:none;min-height:48px;border-radius:999px;border:2px solid var(--border);background:var(--surface);
+  padding:8px 16px;font-weight:600;white-space:nowrap}
+.chips button[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#fff}
+body.contrast .chips button[aria-pressed="true"]{background:var(--accent2);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-min),1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 14px 12px;
+  text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;position:relative;width:100%}
+.card:hover{border-color:var(--accent)}
+.card .icon{font-size:2.4em;line-height:1.1}
+.card .yue{font-weight:800;font-size:1.12em;line-height:1.35}
+.card .tl,.card .idn,.card .en{color:var(--muted);font-size:.92em;line-height:1.4;overflow-wrap:anywhere}
+.card .langtag{display:inline-block;font-size:.72em;font-weight:800;color:var(--accent);border:1px solid var(--accent);
+  border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:2px}
+.card .favmark{position:absolute;top:10px;right:12px;color:var(--accent2);font-size:1.2em}
+.empty{background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted)}
+h2{font-size:1.3em;margin:8px 0 14px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.panel h3{margin:0 0 10px;font-size:1.1em}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%}
+.btn{min-height:var(--tap);border-radius:14px;border:2px solid var(--accent);background:var(--surface);
+  color:var(--accent);font-weight:800;padding:10px 20px}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.switchrow:last-child{border-bottom:0}
+.switchrow .lab{font-weight:700}
+.switchrow .desc{color:var(--muted);font-size:.88em}
+.switch{flex:none;width:64px;height:40px;border-radius:999px;border:2px solid var(--accent);background:var(--surface);position:relative}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:var(--muted);transition:left .15s}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{left:28px;background:#fff}
+input[type="range"]{width:100%;min-height:44px;accent-color:var(--accent)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);
+  display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bottom button{flex:1;border:0;background:none;min-height:64px;font-weight:700;font-size:.92em;padding:6px 2px;color:var(--muted)}
+nav.bottom button .nic{display:block;font-size:1.35em;line-height:1.2}
+nav.bottom button[aria-current="page"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.overlay{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding:18px 16px 40px}
+.overlay[hidden]{display:none}
+.showcard{max-width:720px;margin:0 auto;background:var(--surface);border:2px solid var(--border);
+  border-radius:24px;padding:28px 22px;text-align:center}
+.showcard .icon{font-size:5em;line-height:1.15}
+.showline{margin:18px 0;padding:16px;border-radius:16px;background:var(--surface2)}
+.showline .langtag{font-size:.8em;font-weight:800;color:var(--accent)}
+.showline .txt{font-size:1.9em;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.showline .speak{margin-top:10px}
+.speak{min-height:56px;border-radius:999px;border:2px solid var(--accent);background:var(--accent);
+  color:var(--on-accent);font-weight:800;padding:10px 26px;font-size:1.05em}
+.overlay .btnrow{justify-content:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:var(--text);color:var(--bg);
+  padding:12px 20px;border-radius:999px;font-weight:700;max-width:92vw;text-align:center}
+.toast[hidden]{display:none}
+.updatebar{position:fixed;left:12px;right:12px;bottom:76px;z-index:55;background:var(--surface);color:var(--text);
+  border:2px solid var(--accent);border-radius:16px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.updatebar[hidden]{display:none}
+.updatebar .btnrow{margin-top:8px}
+.updatebar .btn{min-height:48px;padding:8px 16px}
+a{color:var(--accent)}
+.note{color:var(--muted);font-size:.92em}
+ul.tight{margin:6px 0;padding-left:1.3em}
+.customitem{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.customitem .grow{flex:1;min-width:180px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:520px){
+  :root{--card-min:calc(50% - 7px)}
+  body.advanced{--card-min:calc(50% - 7px)}
+  .showline .txt{font-size:1.55em}
+  h1{font-size:1.02em}
+  main{padding-top:10px}
+  .hero{padding:12px 14px;margin-bottom:10px}
+  .hero .big{font-size:1.08em}
+  .hero p:last-child{display:none}
+  .emergency-strip{flex-wrap:nowrap;margin-bottom:10px}
+  .emergency-strip button{flex:1 1 0;min-height:52px;font-size:.98em;padding:6px 4px}
+  .dirbar{margin-bottom:8px}
+  .dirbar button{min-height:48px}
+  .searchrow{margin-bottom:8px}
+  .chips{padding-bottom:8px}
+  .chips button{min-height:44px;padding:6px 12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{
+  header,nav.bottom,.dirbar,.searchrow,.chips,.emergency-strip,.hero,.updatebar,.toast,.overlay,.noprint{display:none!important}
+  body{background:#fff;font-size:14pt}
+  main{padding:0;max-width:none}
+  .grid{grid-template-columns:repeat(3,1fr);gap:10px}
+  .card{border:1.5px solid #333;break-inside:avoid;min-height:0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">跳到圖卡</a>
+<header>
+  <img src="assets/icon.svg" alt="" width="40" height="40">
+  <div class="titlebox">
+    <h1 data-i18n="appName">家傭溝通圖卡</h1>
+    <p class="subtitle">HomeHelper Talk Cards HK · <span id="verLabel">v1.0.0</span></p>
+  </div>
+  <div class="headctl">
+    <div class="seg" role="group" aria-label="Language / 語言">
+      <button type="button" data-lang="zh-HK" aria-pressed="true">繁</button>
+      <button type="button" data-lang="zh-CN" aria-pressed="false">简</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <div class="seg" role="group" id="modeSeg">
+      <button type="button" data-mode="general" aria-pressed="true" data-i18n="modeGeneral">一般</button>
+      <button type="button" data-mode="advanced" aria-pressed="false" data-i18n="modeAdvanced">進階</button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <section id="view-cards" aria-labelledby="cardsHeading">
+    <h2 id="cardsHeading" class="sr-only" data-i18n="navCards">圖卡</h2>
+    <div class="hero" id="hero">
+      <p class="big" data-i18n="heroTitle">撳一張卡，俾對方睇，或者讀出嚟。</p>
+      <p data-i18n="heroBody">廣東話、Tagalog、Bahasa Indonesia 三語對照，僱主同姐姐都可以主動開口。唔使帳號，資料只存喺呢部裝置。</p>
+    </div>
+    <div class="emergency-strip" id="emergencyStrip" role="group"></div>
+    <div class="dirbar" id="dirBar" role="group"></div>
+    <div class="searchrow">
+      <label class="sr-only" for="searchInput" data-i18n="searchLabel">搜尋圖卡</label>
+      <input type="search" id="searchInput" data-i18n-ph="searchPh" placeholder="搜尋：食飯、休息、唔舒服…" autocomplete="off">
+    </div>
+    <div class="chips" id="catChips" role="group"></div>
+    <p class="note" id="resultCount" aria-live="polite"></p>
+    <div class="grid" id="cardGrid"></div>
+    <div class="empty" id="emptyState" hidden>
+      <p data-i18n="emptyText">搵唔到圖卡，試下其他字，或者揀「全部」。</p>
+    </div>
+  </section>
+
+  <section id="view-fav" hidden aria-labelledby="favHeading">
+    <h2 id="favHeading" data-i18n="navFav">收藏</h2>
+    <div class="grid" id="favGrid"></div>
+    <div class="empty" id="favEmpty" hidden><p data-i18n="favEmpty">未有收藏。開一張卡，撳「加入收藏」。</p></div>
+    <h2 data-i18n="recentTitle">最近用過</h2>
+    <div class="grid" id="recentGrid"></div>
+    <div class="empty" id="recentEmpty" hidden><p data-i18n="recentEmpty">未用過圖卡。</p></div>
+  </section>
+
+  <section id="view-custom" hidden aria-labelledby="customHeading">
+    <h2 id="customHeading" data-i18n="navCustom">自訂圖卡</h2>
+    <div class="panel">
+      <h3 id="customFormTitle" data-i18n="customAdd">新增自訂圖卡</h3>
+      <form id="customForm">
+        <div class="field"><label for="cfIcon" data-i18n="cfIcon">圖示（一個 emoji）</label>
+          <input type="text" id="cfIcon" maxlength="8" value="💬"></div>
+        <div class="field"><label for="cfYue" data-i18n="cfYue">廣東話（繁體）</label>
+          <input type="text" id="cfYue" required maxlength="120"></div>
+        <div class="field"><label for="cfTl">Tagalog</label>
+          <input type="text" id="cfTl" maxlength="160"></div>
+        <div class="field"><label for="cfIdn">Bahasa Indonesia</label>
+          <input type="text" id="cfIdn" maxlength="160"></div>
+        <div class="field"><label for="cfEn">English</label>
+          <input type="text" id="cfEn" maxlength="160"></div>
+        <div class="field"><label for="cfDir" data-i18n="cfDir">邊個講</label>
+          <select id="cfDir">
+            <option value="both" data-i18n="dirBoth">兩個都可以</option>
+            <option value="employer" data-i18n="dirEmployer">僱主想講</option>
+            <option value="helper" data-i18n="dirHelper">姐姐想講</option>
+          </select></div>
+        <div class="btnrow">
+          <button type="submit" class="btn primary" data-i18n="save">儲存</button>
+          <button type="button" class="btn" id="cfCancel" hidden data-i18n="cancel">取消編輯</button>
+        </div>
+        <p class="note" data-i18n="customNote">自訂圖卡只存喺呢部裝置，唔會上傳。Tagalog／Bahasa 可以留空，之後再補。</p>
+      </form>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="customList">我嘅自訂圖卡</h3>
+      <div id="customList"></div>
+      <div class="empty" id="customEmpty"><p data-i18n="customEmpty">未有自訂圖卡。</p></div>
+      <div class="btnrow">
+        <button type="button" class="btn" id="exportBtn" data-i18n="exportBtn">匯出 JSON</button>
+        <button type="button" class="btn" id="importBtn" data-i18n="importBtn">匯入 JSON</button>
+        <input type="file" id="importFile" accept="application/json,.json" class="sr-only" aria-label="Import JSON">
+      </div>
+      <p class="note" data-i18n="exportNote">匯出檔只包自訂圖卡、收藏同設定，唔包任何密碼或 Key（本程式唔用 Key）。</p>
+    </div>
+  </section>
+
+  <section id="view-settings" hidden aria-labelledby="settingsHeading">
+    <h2 id="settingsHeading" data-i18n="navSettings">設定</h2>
+    <div class="panel">
+      <h3 data-i18n="setDisplay">顯示</h3>
+      <div class="field"><label for="showLangSel" data-i18n="showLang">卡上顯示邊種語言</label>
+        <select id="showLangSel">
+          <option value="both" data-i18n="showBoth">Tagalog + Bahasa 兩種</option>
+          <option value="tl">Tagalog</option>
+          <option value="idn">Bahasa Indonesia</option>
+        </select></div>
+      <div class="switchrow"><div><div class="lab" data-i18n="bigFont">大字體</div>
+        <div class="desc" data-i18n="bigFontDesc">成個介面字體放大</div></div>
+        <button type="button" class="switch" id="swBigFont" role="switch" aria-checked="false"></button></div>
+      <div class="switchrow"><div><div class="lab" data-i18n="contrast">高對比</div>
+        <div class="desc" data-i18n="contrastDesc">黑白分明，戶外都睇得清</div></div>
+        <button type="button" class="switch" id="swContrast" role="switch" aria-checked="false"></button></div>
+      <div class="switchrow"><div><div class="lab" data-i18n="reduceMotion">減少動畫</div>
+        <div class="desc" data-i18n="reduceMotionDesc">低刺激，唔郁唔閃</div></div>
+        <button type="button" class="switch" id="swMotion" role="switch" aria-checked="false"></button></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="setSpeech">朗讀</h3>
+      <div class="field"><label for="rateRange"><span data-i18n="speechRate">語速</span>：<span id="rateVal">1.0</span></label>
+        <input type="range" id="rateRange" min="0.6" max="1.3" step="0.1" value="1"></div>
+      <p class="note" data-i18n="speechNote">朗讀用裝置內置語音。廣東話、Tagalog、Bahasa 有冇聲，視乎裝置有冇裝嗰種語音；冇聲嗰陣請俾對方睇大字卡。</p>
+      <div class="btnrow"><button type="button" class="btn" id="testSpeechBtn" data-i18n="testSpeech">試聽廣東話</button></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="setPrint">列印圖卡</h3>
+      <p class="note" data-i18n="printNote">返去圖卡頁揀好分類，再撳列印，就可以印出嚟貼喺雪櫃門。</p>
+      <div class="btnrow"><button type="button" class="btn primary" id="printBtn" data-i18n="printBtn">列印而家嘅圖卡</button></div>
+    </div>
+  </section>
+
+  <section id="view-about" hidden aria-labelledby="aboutHeading">
+    <h2 id="aboutHeading" data-i18n="navAbout">說明</h2>
+    <div class="panel">
+      <h3 data-i18n="aboutTitle">尊重，係溝通嘅開始</h3>
+      <p data-i18n="aboutBody1">呢個程式俾僱主同外傭姐姐雙向溝通：邊個都可以揀卡、俾對方睇、讀出嚟。唔做糧單、考勤、監控或者評分。</p>
+      <p data-i18n="aboutBody2">休息、假期、唔舒服、想聯絡家人——呢啲說話應該容易講出口。圖卡入面特登放咗呢類短語。</p>
+      <ul class="tight">
+        <li data-i18n="aboutLi1">冇廣告、冇帳號、冇追蹤；收藏同自訂卡只存喺裝置。</li>
+        <li data-i18n="aboutLi2">首次開啟需要網絡，之後可以離線用（已快取）。</li>
+        <li data-i18n="aboutLi3">譯文係日常溝通用，唔係法律或醫療意見；重要事項請查官方資料同搵真人幫手。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="officialTitle">官方資訊（以官方公布為準）</h3>
+      <ul class="tight" id="officialLinks"></ul>
+      <p class="note" data-i18n="officialNote">權益、合約、假期等問題，請以勞工處官方資料為準，本程式唔提供法律意見。</p>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="aboutOpen">開源</h3>
+      <p><span data-i18n="aboutOpenBody">MIT 開源，免費，任何人都可以用。</span>
+      <a href="https://github.com/matthewksc1219/homehelper-talk-cards-hk" target="_blank" rel="noopener">GitHub</a></p>
+      <p class="note"><span data-i18n="versionLabel">版本</span> <span id="verLabel2">1.0.0</span></p>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="showOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="showYue">
+  <div class="showcard">
+    <div class="icon" id="showIcon" aria-hidden="true">💬</div>
+    <div class="showline"><span class="langtag">廣東話</span>
+      <div class="txt" id="showYue"></div>
+      <button type="button" class="speak" data-speak="yue">🔊 <span data-i18n="speak">讀出嚟</span></button></div>
+    <div class="showline" id="showTlLine"><span class="langtag">Tagalog</span>
+      <div class="txt" id="showTl"></div>
+      <button type="button" class="speak" data-speak="tl">🔊 <span data-i18n="speak">讀出嚟</span></button></div>
+    <div class="showline" id="showIdnLine"><span class="langtag">Bahasa</span>
+      <div class="txt" id="showIdn"></div>
+      <button type="button" class="speak" data-speak="idn">🔊 <span data-i18n="speak">讀出嚟</span></button></div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="showFavBtn">☆ <span data-i18n="addFav">加入收藏</span></button>
+      <button type="button" class="btn primary" id="showCloseBtn" data-i18n="close">閂返</button>
+    </div>
+  </div>
+</div>
+
+<div class="updatebar" id="updateBar" hidden role="status">
+  <strong data-i18n="updateTitle">有新版本</strong>
+  <span id="updateNotes"></span>
+  <div class="btnrow">
+    <button type="button" class="btn primary" id="updateNowBtn" data-i18n="updateNow">而家更新</button>
+    <button type="button" class="btn" id="updateLaterBtn" data-i18n="updateLater">稍後 7 日</button>
+    <button type="button" class="btn" id="updateSkipBtn" data-i18n="updateSkip">跳過呢版</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<nav class="bottom" id="bottomNav" aria-label="Main"></nav>
+<noscript><p style="padding:20px">請開啟 JavaScript 先用到圖卡。Please enable JavaScript.</p></noscript>
+<script id="app">
+'use strict';
+var APP_VERSION = '1.0.0';
+var CATS = [
+  {id:'all', icon:'🌈'}, {id:'daily', icon:'🏠'}, {id:'food', icon:'🍚'},
+  {id:'cleaning', icon:'🧹'}, {id:'care', icon:'🧸'}, {id:'health', icon:'🩺'},
+  {id:'rest', icon:'🌿'}, {id:'polite', icon:'🙏'}, {id:'emergency', icon:'🚨'},
+  {id:'custom', icon:'✏️'}
+];
+var CARDS = [
+{id:"d01",cat:"daily",icon:"⏰",dir:"employer",yue:"麻煩你聽朝七點起身準備，好唔好？",tl:"Pakiusap, gumising ka bukas nang alas-siyete ng umaga para maghanda, okay ba?",idn:"Tolong bangun besok pukul tujuh pagi untuk bersiap, ya?",en:"Could you please wake up at seven tomorrow morning to get ready?"},
+{id:"d02",cat:"daily",icon:"🗓️",dir:"employer",yue:"今日嘅安排係咁，你慢慢做就得。",tl:"Ito ang plano ngayong araw; dahan-dahan lang sa paggawa.",idn:"Ini rencana hari ini; kerjakan dengan santai saja.",en:"This is today's plan; please take your time."},
+{id:"d03",cat:"daily",icon:"🚪",dir:"employer",yue:"出門之前，麻煩你幫手檢查門窗有冇關好。",tl:"Bago umalis, pakisuri kung nakasara nang mabuti ang mga pinto at bintana.",idn:"Sebelum pergi, tolong periksa apakah pintu dan jendela sudah tertutup rapat.",en:"Before leaving, please check that the doors and windows are properly closed."},
+{id:"d04",cat:"daily",icon:"🧺",dir:"employer",yue:"麻煩你今日幫手洗衫同晾衫。",tl:"Pakilaba at pakisampay ang mga damit ngayon.",idn:"Tolong cuci dan jemur pakaian hari ini.",en:"Please wash and hang up the laundry today."},
+{id:"d05",cat:"daily",icon:"📱",dir:"helper",yue:"我可唔可以同屋企人視像通話？",tl:"Maaari po ba akong makipag-video call sa pamilya ko?",idn:"Bolehkah saya melakukan panggilan video dengan keluarga saya?",en:"May I have a video call with my family?"},
+{id:"d06",cat:"daily",icon:"❓",dir:"helper",yue:"我唔係好明，可唔可以再講一次？",tl:"Hindi ko po masyadong naintindihan. Maaari niyo po bang ulitin?",idn:"Saya kurang paham. Bisakah diulang sekali lagi?",en:"I do not quite understand. Could you please say it again?"},
+{id:"d07",cat:"daily",icon:"🕐",dir:"helper",yue:"我做完呢樣嘢啦，下一樣做咩好？",tl:"Tapos ko na po ito. Ano po ang susunod kong gagawin?",idn:"Ini sudah selesai. Apa yang sebaiknya saya kerjakan berikutnya?",en:"I have finished this. What would you like me to do next?"},
+{id:"d08",cat:"daily",icon:"👋",dir:"both",yue:"早晨，今日瞓得好唔好？",tl:"Magandang umaga! Kumusta po ang tulog ninyo?",idn:"Selamat pagi! Bagaimana tidur Anda semalam?",en:"Good morning! Did you sleep well?"},
+{id:"d09",cat:"daily",icon:"🌙",dir:"both",yue:"夜晚啦，早啲休息，晚安。",tl:"Gabi na po; magpahinga na po kayo nang maaga. Magandang gabi.",idn:"Sudah malam; silakan istirahat lebih awal. Selamat malam.",en:"It is getting late; please rest early. Good night."},
+{id:"f01",cat:"food",icon:"🍚",dir:"employer",yue:"麻煩你今晚煮飯，少油少鹽就好。",tl:"Pakiluto ang hapunan ngayong gabi; kaunting mantika at asin lang, salamat.",idn:"Tolong masak makan malam ini dengan sedikit minyak dan garam.",en:"Please cook dinner tonight with just a little oil and salt."},
+{id:"f02",cat:"food",icon:"🥬",dir:"employer",yue:"麻煩你買啲新鮮蔬菜同生果返嚟。",tl:"Pakibili ng sariwang gulay at prutas.",idn:"Tolong belikan sayur dan buah segar.",en:"Please buy some fresh vegetables and fruit."},
+{id:"f03",cat:"food",icon:"🍽️",dir:"employer",yue:"一齊食飯啦，唔使等我哋。",tl:"Kumain ka na kasama namin; hindi mo kailangang hintayin kami.",idn:"Mari makan bersama kami; Anda tidak perlu menunggu kami.",en:"Please join us for the meal; you do not need to wait for us."},
+{id:"f04",cat:"food",icon:"🚫",dir:"employer",yue:"佢唔食得花生，麻煩你留意一下。",tl:"Hindi siya puwedeng kumain ng mani; pakibantayan ito, salamat.",idn:"Dia tidak boleh makan kacang; tolong perhatikan hal ini.",en:"He or she cannot eat peanuts, so please be careful about that."},
+{id:"f05",cat:"food",icon:"🍜",dir:"helper",yue:"我可唔可以煮啲家鄉菜一齊食？",tl:"Maaari po ba akong magluto ng pagkaing mula sa amin para pagsaluhan natin?",idn:"Bolehkah saya memasak masakan kampung halaman untuk kita makan bersama?",en:"May I cook a dish from my hometown for us to share?"},
+{id:"f06",cat:"food",icon:"🛒",dir:"helper",yue:"屋企冇米／油啦，需要買啲返嚟。",tl:"Wala na pong bigas/mantika sa bahay; kailangan pong bumili.",idn:"Beras/minyak di rumah sudah habis; kita perlu membelinya.",en:"We have run out of rice/oil at home and need to buy some."},
+{id:"f07",cat:"food",icon:"😋",dir:"helper",yue:"我肚餓啦，可唔可以食啲嘢先？",tl:"Nagugutom na po ako. Maaari po ba akong kumain muna?",idn:"Saya lapar. Bolehkah saya makan dulu?",en:"I am hungry. May I have something to eat first?"},
+{id:"f08",cat:"food",icon:"💧",dir:"both",yue:"飲多啲水，天氣好熱。",tl:"Uminom po kayo ng maraming tubig; mainit po ang panahon.",idn:"Minumlah air yang cukup; cuacanya panas.",en:"Please drink plenty of water; the weather is hot."},
+{id:"f09",cat:"food",icon:"🍎",dir:"both",yue:"你想食啲咩？我幫你整。",tl:"Ano po ang gusto ninyong kainin? Ipaghahanda ko po kayo.",idn:"Anda ingin makan apa? Saya siapkan untuk Anda.",en:"What would you like to eat? I will prepare it for you."},
+{id:"cl01",cat:"cleaning",icon:"🧹",dir:"employer",yue:"麻煩你今日吸塵同抹地。",tl:"Paki-vacuum at paki-mop ang sahig ngayon.",idn:"Tolong gunakan penyedot debu dan pel lantai hari ini.",en:"Please vacuum and mop the floor today."},
+{id:"cl02",cat:"cleaning",icon:"🛁",dir:"employer",yue:"麻煩你清潔洗手間，記得戴手套。",tl:"Pakilinisan ang banyo at magsuot ng guwantes.",idn:"Tolong bersihkan kamar mandi dan pakai sarung tangan.",en:"Please clean the bathroom and remember to wear gloves."},
+{id:"cl03",cat:"cleaning",icon:"🗑️",dir:"employer",yue:"麻煩你幫手倒垃圾，順便回收紙同膠樽。",tl:"Pakitapon ang basura at paki-recycle ang papel at mga bote ng plastik.",idn:"Tolong buang sampah dan daur ulang kertas serta botol plastik.",en:"Please take out the rubbish and recycle the paper and plastic bottles."},
+{id:"cl04",cat:"cleaning",icon:"🪟",dir:"employer",yue:"窗有啲污糟，麻煩你得閒先抹，唔使急。",tl:"Medyo marumi ang mga bintana; pakipunasan kapag may oras ka, huwag magmadali.",idn:"Jendelanya agak kotor; tolong lap saat ada waktu, tidak perlu terburu-buru.",en:"The windows are a bit dirty; please wipe them when you have time, no rush."},
+{id:"cl05",cat:"cleaning",icon:"🧴",dir:"helper",yue:"清潔劑用完啦，可唔可以買支新嘅？",tl:"Naubos na po ang panlinis. Maaari po ba tayong bumili ng bago?",idn:"Cairan pembersih sudah habis. Bisakah kita membeli yang baru?",en:"The cleaning liquid has run out. Could we buy a new one?"},
+{id:"cl06",cat:"cleaning",icon:"🧤",dir:"helper",yue:"我可唔可以要一對新手套？",tl:"Maaari po ba akong humingi ng bagong pares ng guwantes?",idn:"Bolehkah saya minta sepasang sarung tangan baru?",en:"May I have a new pair of gloves?"},
+{id:"cl07",cat:"cleaning",icon:"🪣",dir:"helper",yue:"地板仲濕，小心跣親。",tl:"Basa pa po ang sahig; mag-ingat po kayong madulas.",idn:"Lantainya masih basah; hati-hati agar tidak terpeleset.",en:"The floor is still wet; please be careful not to slip."},
+{id:"cl08",cat:"cleaning",icon:"🧼",dir:"both",yue:"一齊保持屋企乾淨舒服。",tl:"Panatilihin po nating malinis at komportable ang bahay.",idn:"Mari kita jaga rumah tetap bersih dan nyaman.",en:"Let us keep the home clean and comfortable together."},
+{id:"cl09",cat:"cleaning",icon:"🌬️",dir:"both",yue:"開窗透下氣，屋企會舒服啲。",tl:"Buksan po natin ang bintana para makapasok ang sariwang hangin; mas magiging komportable ang bahay.",idn:"Mari buka jendela agar udara segar masuk; rumah akan terasa lebih nyaman.",en:"Let us open the windows for fresh air; the home will feel more comfortable."},
+{id:"ca01",cat:"care",icon:"👵",dir:"employer",yue:"麻煩你陪婆婆慢慢行，唔好急。",tl:"Pakisamahan si Lola sa paglalakad nang dahan-dahan; huwag magmadali.",idn:"Tolong temani Nenek berjalan perlahan; jangan terburu-buru.",en:"Please walk slowly with Grandma; there is no need to hurry."},
+{id:"ca02",cat:"care",icon:"🧒",dir:"employer",yue:"麻煩你接小朋友放學，拖住佢隻手過馬路。",tl:"Pakisundo ang bata sa paaralan at hawakan ang kamay niya habang tumatawid.",idn:"Tolong jemput anak dari sekolah dan pegang tangannya saat menyeberang jalan.",en:"Please pick up the child from school and hold their hand when crossing the road."},
+{id:"ca03",cat:"care",icon:"💊",dir:"employer",yue:"麻煩你提醒爺爺食藥，飲埋杯水。",tl:"Pakiusap, ipaalala kay Lolo na inumin ang gamot niya kasama ng isang basong tubig.",idn:"Tolong ingatkan Kakek untuk minum obat dengan segelas air.",en:"Please remind Grandpa to take his medicine with a glass of water."},
+{id:"ca04",cat:"care",icon:"📖",dir:"employer",yue:"麻煩你同小朋友睇陣圖書，講個故事俾佢聽。",tl:"Pakibasa ng libro kasama ang bata at kuwentuhan siya.",idn:"Tolong bacakan buku bersama anak dan ceritakan sebuah kisah untuknya.",en:"Please read a book with the child and tell them a story."},
+{id:"ca05",cat:"care",icon:"👶",dir:"helper",yue:"BB喊得好犀利，我抱住佢安撫緊。",tl:"Malakas po ang iyak ng sanggol; karga ko po siya at pinapakalma ko po siya.",idn:"Bayinya menangis keras; saya sedang menggendong dan menenangkannya.",en:"The baby is crying a lot; I am holding and soothing them."},
+{id:"ca06",cat:"care",icon:"🌡️",dir:"helper",yue:"小朋友好似發燒，可唔可以幫手睇下？",tl:"Parang may lagnat po ang bata. Maaari niyo po ba siyang tingnan?",idn:"Anak sepertinya demam. Bisakah Anda memeriksanya?",en:"The child seems to have a fever. Could you please take a look?"},
+{id:"ca07",cat:"care",icon:"🦽",dir:"helper",yue:"婆婆今日行得慢啲，我會扶住佢。",tl:"Mas mabagal po maglakad si Lola ngayon; aalalayan ko po siya.",idn:"Nenek berjalan lebih lambat hari ini; saya akan menopangnya.",en:"Grandma is walking more slowly today; I will support her."},
+{id:"ca08",cat:"care",icon:"🤗",dir:"both",yue:"慢慢嚟，我陪住你，唔使驚。",tl:"Dahan-dahan lang po; kasama ninyo ako, huwag po kayong matakot.",idn:"Pelan-pelan saja; saya menemani Anda, tidak perlu takut.",en:"Take it slowly; I am here with you, so there is no need to be afraid."},
+{id:"ca09",cat:"care",icon:"🎨",dir:"both",yue:"一齊玩陣，開心下啦。",tl:"Maglaro po tayo sandali at magsaya.",idn:"Mari bermain sebentar dan bersenang-senang.",en:"Let us play together for a while and have some fun."},
+{id:"h01",cat:"health",icon:"🤒",dir:"employer",yue:"你唔舒服就休息下，唔使勉強做嘢。",tl:"Kung masama ang pakiramdam mo, magpahinga ka muna; huwag mong piliting magtrabaho.",idn:"Jika Anda merasa tidak enak badan, beristirahatlah dulu; jangan memaksakan diri bekerja.",en:"If you feel unwell, please rest first; do not force yourself to work."},
+{id:"h02",cat:"health",icon:"🏥",dir:"employer",yue:"我陪你去睇醫生，好唔好？",tl:"Sasamahan kitang magpatingin sa doktor, okay ba?",idn:"Saya akan menemani Anda periksa ke dokter, ya?",en:"I will go with you to see a doctor, okay?"},
+{id:"h03",cat:"health",icon:"💧",dir:"employer",yue:"你飲啲水，坐低休息陣。",tl:"Uminom ka ng tubig at umupo muna para magpahinga.",idn:"Minumlah air dan duduklah untuk beristirahat sebentar.",en:"Please drink some water and sit down to rest for a while."},
+{id:"h04",cat:"health",icon:"🩹",dir:"employer",yue:"你隻手有冇整親？要唔要膠布？",tl:"Nasugatan ba ang kamay mo? Kailangan mo ba ng band-aid?",idn:"Apakah tangan Anda terluka? Apakah Anda memerlukan plester luka?",en:"Did you hurt your hand? Do you need a plaster?"},
+{id:"emg-sick",cat:"health",icon:"🤕",dir:"helper",yue:"我唔舒服，頭好痛，可唔可以休息下？",tl:"Masama po ang pakiramdam ko at masakit ang ulo ko. Maaari po ba akong magpahinga muna?",idn:"Saya merasa tidak enak badan dan kepala saya sakit. Bolehkah saya beristirahat sebentar?",en:"I feel unwell and have a headache. May I rest for a while?"},
+{id:"h06",cat:"health",icon:"🏥",dir:"helper",yue:"我想去睇醫生，可唔可以幫我預約？",tl:"Gusto ko pong magpatingin sa doktor. Maaari niyo po ba akong tulungang magpa-appointment?",idn:"Saya ingin periksa ke dokter. Bisakah Anda membantu saya membuat janji?",en:"I would like to see a doctor. Could you please help me make an appointment?"},
+{id:"h07",cat:"health",icon:"💊",dir:"helper",yue:"我要食藥，可唔可以俾杯水我？",tl:"Kailangan ko pong inumin ang gamot ko. Maaari niyo po ba akong bigyan ng isang basong tubig?",idn:"Saya perlu minum obat. Bisakah Anda memberi saya segelas air?",en:"I need to take my medicine. Could you please give me a glass of water?"},
+{id:"h08",cat:"health",icon:"😷",dir:"both",yue:"咳得犀利就戴口罩，保護大家。",tl:"Kung malakas ang ubo, magsuot po ng mask para maprotektahan ang lahat.",idn:"Jika batuknya parah, pakailah masker untuk melindungi semua orang.",en:"If the cough is bad, please wear a mask to protect everyone."},
+{id:"h09",cat:"health",icon:"🧘",dir:"both",yue:"深呼吸，慢慢放鬆，唔使急。",tl:"Huminga po nang malalim at dahan-dahang mag-relax; huwag pong magmadali.",idn:"Tarik napas dalam-dalam dan rileks perlahan; tidak perlu terburu-buru.",en:"Take a deep breath and relax slowly; there is no need to hurry."},
+{id:"r01",cat:"rest",icon:"🌴",dir:"employer",yue:"今日係你嘅休息日，好好享受，唔使做嘢。",tl:"Araw ng pahinga mo ngayon; mag-enjoy ka at hindi mo kailangang magtrabaho.",idn:"Hari ini hari libur Anda; nikmatilah dan Anda tidak perlu bekerja.",en:"Today is your rest day; please enjoy it and you do not need to work."},
+{id:"r02",cat:"rest",icon:"🛌",dir:"employer",yue:"你攰就去瞓陣，屋企嘢我嚟做。",tl:"Kung pagod ka, matulog ka muna; ako na ang bahala sa gawaing-bahay.",idn:"Jika Anda lelah, tidurlah dulu; biar saya yang mengurus pekerjaan rumah.",en:"If you are tired, please have a nap; I will take care of the housework."},
+{id:"r03",cat:"rest",icon:"🎉",dir:"employer",yue:"祝你假期愉快，玩得開心啲！",tl:"Maligayang bakasyon! Mag-enjoy ka!",idn:"Selamat berlibur! Semoga menyenangkan!",en:"Happy holiday! Have a wonderful time!"},
+{id:"r04",cat:"rest",icon:"📅",dir:"employer",yue:"下星期嘅休息日，你想邊日放？",tl:"Sa susunod na linggo, aling araw mo gustong magpahinga?",idn:"Minggu depan, Anda ingin libur pada hari apa?",en:"Which day would you like as your rest day next week?"},
+{id:"emg-rest",cat:"rest",icon:"😴",dir:"helper",yue:"我好攰，可唔可以休息一陣？",tl:"Pagod na pagod po ako. Maaari po ba akong magpahinga sandali?",idn:"Saya sangat lelah. Bolehkah saya beristirahat sebentar?",en:"I am very tired. May I rest for a while?"},
+{id:"r06",cat:"rest",icon:"🏖️",dir:"helper",yue:"我想喺休息日出去見朋友。",tl:"Gusto ko pong lumabas at makipagkita sa mga kaibigan sa araw ng pahinga ko.",idn:"Saya ingin pergi bertemu teman pada hari libur saya.",en:"I would like to go out and meet my friends on my rest day."},
+{id:"r07",cat:"rest",icon:"📞",dir:"helper",yue:"我好掛住屋企人，想打電話俾佢哋。",tl:"Miss na miss ko na po ang pamilya ko; gusto ko po silang tawagan.",idn:"Saya sangat merindukan keluarga saya; saya ingin menelepon mereka.",en:"I miss my family very much and would like to call them."},
+{id:"r08",cat:"rest",icon:"☕",dir:"both",yue:"飲杯茶，坐低傾下偈啦。",tl:"Magtsaa po tayo, umupo, at magkuwentuhan sandali.",idn:"Mari minum teh, duduk, dan mengobrol sebentar.",en:"Let us have a cup of tea, sit down, and chat for a while."},
+{id:"r09",cat:"rest",icon:"🌅",dir:"both",yue:"今日辛苦晒，早啲休息啦。",tl:"Salamat po sa inyong pagsisikap ngayong araw; magpahinga na po kayo nang maaga.",idn:"Terima kasih atas kerja keras hari ini; silakan istirahat lebih awal.",en:"Thank you for your hard work today; please rest early."},
+{id:"p01",cat:"polite",icon:"🙏",dir:"employer",yue:"唔該晒你，幫咗我哋好多。",tl:"Maraming salamat sa iyo; malaki ang naitulong mo sa amin.",idn:"Terima kasih banyak; Anda sangat membantu kami.",en:"Thank you so much; you have helped us a lot."},
+{id:"p02",cat:"polite",icon:"🌸",dir:"employer",yue:"你做得好好，我哋好欣賞你。",tl:"Napakaganda ng trabaho mo; lubos ka naming pinahahalagahan.",idn:"Pekerjaan Anda sangat baik; kami sangat menghargai Anda.",en:"You have done a wonderful job; we really appreciate you."},
+{id:"p03",cat:"polite",icon:"🎁",dir:"employer",yue:"呢份小禮物送俾你，希望你鍾意。",tl:"Para sa iyo ang munting regalong ito; sana ay magustuhan mo.",idn:"Hadiah kecil ini untuk Anda; semoga Anda menyukainya.",en:"This small gift is for you; I hope you like it."},
+{id:"p04",cat:"polite",icon:"😊",dir:"employer",yue:"唔好意思，麻煩到你啦。",tl:"Pasensya na sa abala; salamat sa tulong mo.",idn:"Maaf telah merepotkan Anda; terima kasih atas bantuannya.",en:"Sorry for the trouble, and thank you for your help."},
+{id:"p05",cat:"polite",icon:"🙏",dir:"helper",yue:"唔該晒你咁照顧我。",tl:"Maraming salamat po sa pag-aalaga ninyo sa akin.",idn:"Terima kasih banyak atas perhatian dan kepedulian Anda kepada saya.",en:"Thank you so much for taking such good care of me."},
+{id:"p06",cat:"polite",icon:"🌼",dir:"helper",yue:"對唔住，我唔小心整錯咗，我會小心啲。",tl:"Pasensya na po; hindi ko po sinasadyang magkamali. Mag-iingat na po ako.",idn:"Maaf, saya tidak sengaja membuat kesalahan. Saya akan lebih berhati-hati.",en:"I am sorry; I made a mistake by accident. I will be more careful."},
+{id:"p07",cat:"polite",icon:"🎂",dir:"helper",yue:"祝你生日快樂，身體健康！",tl:"Maligayang kaarawan po! Nawa ay manatili kayong malusog!",idn:"Selamat ulang tahun! Semoga Anda selalu sehat!",en:"Happy birthday! Wishing you good health!"},
+{id:"p08",cat:"polite",icon:"🤝",dir:"both",yue:"互相尊重，互相幫忙，一齊開心生活。",tl:"Maggalangan at magtulungan po tayo, at mamuhay nang masaya nang magkasama.",idn:"Mari saling menghormati dan membantu, serta hidup bahagia bersama.",en:"Let us respect and help each other, and live happily together."},
+{id:"p09",cat:"polite",icon:"💐",dir:"both",yue:"多謝你嘅付出，我哋記喺心入面。",tl:"Salamat po sa inyong pagsisikap; pinahahalagahan po namin ito.",idn:"Terima kasih atas usaha Anda; kami sangat menghargainya.",en:"Thank you for all your effort; we truly appreciate it."},
+{id:"emg-999",cat:"emergency",icon:"🚨",dir:"both",yue:"快啲打999求助！",tl:"Tumawag po agad sa 999 para humingi ng tulong!",idn:"Segera telepon 999 untuk meminta bantuan!",en:"Call 999 for help right away!"},
+{id:"e02",cat:"emergency",icon:"🔥",dir:"both",yue:"火警呀！快啲離開，唔好搭升降機！",tl:"May sunog po! Lumabas po agad at huwag gumamit ng elevator!",idn:"Ada kebakaran! Segera keluar dan jangan gunakan lift!",en:"There is a fire! Leave right away and do not use the lift!"},
+{id:"e03",cat:"emergency",icon:"💧",dir:"helper",yue:"廚房漏水好犀利，快啲嚟睇下！",tl:"Malakas po ang tagas ng tubig sa kusina; pakitingnan po agad!",idn:"Kebocoran air di dapur sangat parah; tolong segera periksa!",en:"There is a serious water leak in the kitchen; please come and look right away!"},
+{id:"e04",cat:"emergency",icon:"🧒",dir:"helper",yue:"我唔見咗小朋友，快啲幫手搵！",tl:"Hindi ko po makita ang bata; pakitulungan po ninyo akong hanapin siya agad!",idn:"Saya tidak dapat menemukan anak itu; tolong bantu saya mencarinya segera!",en:"I cannot find the child; please help me look for them right away!"},
+{id:"e05",cat:"emergency",icon:"🤒",dir:"helper",yue:"婆婆唔舒服暈咗，快啲叫救護車！",tl:"Nahimatay po si Lola dahil masama ang pakiramdam niya; tumawag po agad ng ambulansya!",idn:"Nenek pingsan karena merasa tidak enak badan; segera panggil ambulans!",en:"Grandma has fainted because she feels unwell; call an ambulance right away!"},
+{id:"e06",cat:"emergency",icon:"🆘",dir:"employer",yue:"你唔舒服就即刻話我知，我會幫你。",tl:"Kung masama ang pakiramdam mo, sabihin mo agad sa akin; tutulungan kita.",idn:"Jika Anda merasa tidak enak badan, segera beri tahu saya; saya akan membantu Anda.",en:"If you feel unwell, tell me right away and I will help you."},
+{id:"e07",cat:"emergency",icon:"🔒",dir:"employer",yue:"有陌生人敲門，唔好開門，即刻話我知。",tl:"Kung may estrangherong kumakatok, huwag buksan ang pinto; sabihin mo agad sa akin.",idn:"Jika ada orang asing mengetuk pintu, jangan buka pintu; segera beri tahu saya.",en:"If a stranger knocks, do not open the door; tell me right away."},
+{id:"e08",cat:"emergency",icon:"⚡",dir:"helper",yue:"我聞到燶味／煤氣味，好危險！",tl:"May naamoy po akong amoy sunog o gas; mapanganib po ito!",idn:"Saya mencium bau hangus atau gas; ini berbahaya!",en:"I can smell burning or gas; this is dangerous!"},
+{id:"e09",cat:"emergency",icon:"🏃",dir:"both",yue:"地震／打風啦，留喺安全地方，唔好出街。",tl:"May lindol o bagyo po; manatili po sa ligtas na lugar at huwag lumabas.",idn:"Ada gempa atau topan; tetaplah di tempat yang aman dan jangan keluar.",en:"There is an earthquake or typhoon; stay in a safe place and do not go out."}
+];
+var I18N = {
+'zh-HK': {
+  skip:'跳到圖卡', appName:'家傭溝通圖卡', modeGeneral:'一般', modeAdvanced:'進階', modeLabel:'使用模式',
+  modeGeneralOn:'一般模式：大字大掣，少步驟', modeAdvancedOn:'進階模式：自訂圖卡同設定開咗',
+  heroTitle:'撳一張卡，俾對方睇，或者讀出嚟。',
+  heroBody:'廣東話、Tagalog、Bahasa Indonesia 三語對照，僱主同姐姐都可以主動開口。唔使帳號，資料只存喺呢部裝置。',
+  searchLabel:'搜尋圖卡', searchPh:'搜尋：食飯、休息、唔舒服…',
+  emptyText:'搵唔到圖卡，試下其他字，或者揀「全部」。', resultCount:'共 {n} 張圖卡',
+  navCards:'圖卡', navFav:'收藏', navCustom:'自訂', navSettings:'設定', navAbout:'說明',
+  recentTitle:'最近用過', favEmpty:'未有收藏。開一張卡，撳「加入收藏」。', recentEmpty:'未用過圖卡。',
+  dirAll:'全部', dirEmployer:'僱主想講', dirHelper:'姐姐想講', dirBoth:'兩個都可以',
+  cat_all:'全部', cat_daily:'日常起居', cat_food:'飲食', cat_cleaning:'清潔家居', cat_care:'照顧家人',
+  cat_health:'健康求助', cat_rest:'休息假期', cat_polite:'禮貌感謝', cat_emergency:'緊急', cat_custom:'自訂',
+  speak:'讀出嚟', addFav:'加入收藏', removeFav:'取消收藏', close:'閂返',
+  noText:'呢張卡未有呢種語言嘅文字', noSpeech:'呢部裝置唔支援朗讀，請俾對方睇大字卡',
+  voiceMissing:'裝置未裝呢種語音，可能讀唔出；請俾對方睇大字卡',
+  customAdd:'新增自訂圖卡', customEdit:'編輯自訂圖卡', cfIcon:'圖示（一個 emoji）', cfYue:'廣東話（繁體）', cfDir:'邊個講',
+  save:'儲存', cancel:'取消編輯', saved:'已儲存', deleted:'已刪除', edit:'編輯', del:'刪除',
+  confirmDel:'真係刪除呢張自訂圖卡？', customInvalid:'請填廣東話文字先儲存',
+  customNote:'自訂圖卡只存喺呢部裝置，唔會上傳。Tagalog／Bahasa 可以留空，之後再補。',
+  customList:'我嘅自訂圖卡', customEmpty:'未有自訂圖卡。',
+  exportBtn:'匯出 JSON', importBtn:'匯入 JSON', exported:'已匯出備份檔', imported:'已匯入 {n} 張自訂圖卡',
+  importFail:'匯入失敗：檔案唔啱格式',
+  exportNote:'匯出檔只包自訂圖卡、收藏同設定，唔包任何密碼或 Key（本程式唔用 Key）。',
+  setDisplay:'顯示', showLang:'卡上顯示邊種語言', showBoth:'Tagalog + Bahasa 兩種',
+  bigFont:'大字體', bigFontDesc:'成個介面字體放大', contrast:'高對比', contrastDesc:'黑白分明，戶外都睇得清',
+  reduceMotion:'減少動畫', reduceMotionDesc:'低刺激，唔郁唔閃',
+  setSpeech:'朗讀', speechRate:'語速', testSpeech:'試聽廣東話', testSpeechText:'你好，唔該你，慢慢嚟唔使急。',
+  speechNote:'朗讀用裝置內置語音。廣東話、Tagalog、Bahasa 有冇聲，視乎裝置有冇裝嗰種語音；冇聲嗰陣請俾對方睇大字卡。',
+  setPrint:'列印圖卡', printBtn:'列印而家嘅圖卡',
+  printNote:'返去圖卡頁揀好分類，再撳列印，就可以印出嚟貼喺雪櫃門。',
+  aboutTitle:'尊重，係溝通嘅開始',
+  aboutBody1:'呢個程式俾僱主同外傭姐姐雙向溝通：邊個都可以揀卡、俾對方睇、讀出嚟。唔做糧單、考勤、監控或者評分。',
+  aboutBody2:'休息、假期、唔舒服、想聯絡家人——呢啲說話應該容易講出口。圖卡入面特登放咗呢類短語。',
+  aboutLi1:'冇廣告、冇帳號、冇追蹤；收藏同自訂卡只存喺裝置。',
+  aboutLi2:'首次開啟需要網絡，之後可以離線用（已快取）。',
+  aboutLi3:'譯文係日常溝通用，唔係法律或醫療意見；重要事項請查官方資料同搵真人幫手。',
+  officialTitle:'官方資訊（以官方公布為準）',
+  officialNote:'權益、合約、假期等問題，請以勞工處官方資料為準，本程式唔提供法律意見。',
+  aboutOpen:'開源', aboutOpenBody:'MIT 開源，免費，任何人都可以用。', versionLabel:'版本',
+  updateTitle:'有新版本', updateNow:'而家更新', updateLater:'稍後 7 日', updateSkip:'跳過呢版'
+},
+'zh-CN': {
+  skip:'跳到图卡', appName:'家佣沟通图卡', modeGeneral:'一般', modeAdvanced:'进阶', modeLabel:'使用模式',
+  modeGeneralOn:'一般模式：大字大按钮，少步骤', modeAdvancedOn:'进阶模式：自订图卡和设定已开启',
+  heroTitle:'点一张卡，给对方看，或者读出来。',
+  heroBody:'广东话、Tagalog、Bahasa Indonesia 三语对照，雇主和姐姐都可以主动开口。不用账号，资料只存在这部装置。',
+  searchLabel:'搜寻图卡', searchPh:'搜寻：吃饭、休息、不舒服…',
+  emptyText:'找不到图卡，试试其他字，或者选「全部」。', resultCount:'共 {n} 张图卡',
+  navCards:'图卡', navFav:'收藏', navCustom:'自订', navSettings:'设定', navAbout:'说明',
+  recentTitle:'最近用过', favEmpty:'未有收藏。开一张卡，点「加入收藏」。', recentEmpty:'未用过图卡。',
+  dirAll:'全部', dirEmployer:'雇主想讲', dirHelper:'姐姐想讲', dirBoth:'两个都可以',
+  cat_all:'全部', cat_daily:'日常起居', cat_food:'饮食', cat_cleaning:'清洁家居', cat_care:'照顾家人',
+  cat_health:'健康求助', cat_rest:'休息假期', cat_polite:'礼貌感谢', cat_emergency:'紧急', cat_custom:'自订',
+  speak:'读出来', addFav:'加入收藏', removeFav:'取消收藏', close:'关闭',
+  noText:'这张卡未有这种语言的文字', noSpeech:'这部装置不支持朗读，请给对方看大字卡',
+  voiceMissing:'装置未装这种语音，可能读不出；请给对方看大字卡',
+  customAdd:'新增自订图卡', customEdit:'编辑自订图卡', cfIcon:'图示（一个 emoji）', cfYue:'广东话（繁体）', cfDir:'谁讲',
+  save:'储存', cancel:'取消编辑', saved:'已储存', deleted:'已删除', edit:'编辑', del:'删除',
+  confirmDel:'真的删除这张自订图卡？', customInvalid:'请先填广东话文字才储存',
+  customNote:'自订图卡只存在这部装置，不会上传。Tagalog／Bahasa 可以留空，之后再补。',
+  customList:'我的自订图卡', customEmpty:'未有自订图卡。',
+  exportBtn:'汇出 JSON', importBtn:'汇入 JSON', exported:'已汇出备份档', imported:'已汇入 {n} 张自订图卡',
+  importFail:'汇入失败：档案格式不对',
+  exportNote:'汇出档只包自订图卡、收藏和设定，不包任何密码或 Key（本程式不用 Key）。',
+  setDisplay:'显示', showLang:'卡上显示哪种语言', showBoth:'Tagalog + Bahasa 两种',
+  bigFont:'大字体', bigFontDesc:'整个介面字体放大', contrast:'高对比', contrastDesc:'黑白分明，户外都看得清',
+  reduceMotion:'减少动画', reduceMotionDesc:'低刺激，不动不闪',
+  setSpeech:'朗读', speechRate:'语速', testSpeech:'试听广东话', testSpeechText:'你好，唔该你，慢慢嚟唔使急。',
+  speechNote:'朗读用装置内置语音。广东话、Tagalog、Bahasa 有没有声，视乎装置有没有装那种语音；没有声时请给对方看大字卡。',
+  setPrint:'列印图卡', printBtn:'列印现在的图卡',
+  printNote:'回去图卡页选好分类，再点列印，就可以印出来贴在冰箱门。',
+  aboutTitle:'尊重，是沟通的开始',
+  aboutBody1:'这个程式给雇主和外佣姐姐双向沟通：谁都可以选卡、给对方看、读出来。不做粮单、考勤、监控或者评分。',
+  aboutBody2:'休息、假期、不舒服、想联络家人——这些说话应该容易讲出口。图卡里面特意放了这类短语。',
+  aboutLi1:'没广告、没账号、没追踪；收藏和自订卡只存在装置。',
+  aboutLi2:'首次开启需要网络，之后可以离线用（已快取）。',
+  aboutLi3:'译文是日常沟通用，不是法律或医疗意见；重要事项请查官方资料和找真人帮忙。',
+  officialTitle:'官方资讯（以官方公布为准）',
+  officialNote:'权益、合约、假期等问题，请以劳工处官方资料为准，本程式不提供法律意见。',
+  aboutOpen:'开源', aboutOpenBody:'MIT 开源，免费，任何人都可以用。', versionLabel:'版本',
+  updateTitle:'有新版本', updateNow:'现在更新', updateLater:'稍后 7 日', updateSkip:'跳过这版'
+},
+'en': {
+  skip:'Skip to cards', appName:'HomeHelper Talk Cards', modeGeneral:'Simple', modeAdvanced:'Advanced', modeLabel:'Mode',
+  modeGeneralOn:'Simple mode: big text, big buttons, fewer steps', modeAdvancedOn:'Advanced mode: custom cards and settings on',
+  heroTitle:'Tap a card, show it, or have it read aloud.',
+  heroBody:'Cantonese, Tagalog and Bahasa Indonesia side by side. Employer and helper can both start the conversation. No account; data stays on this device.',
+  searchLabel:'Search cards', searchPh:'Search: eat, rest, unwell…',
+  emptyText:'No cards found. Try another word, or choose All.', resultCount:'{n} cards',
+  navCards:'Cards', navFav:'Saved', navCustom:'Custom', navSettings:'Settings', navAbout:'About',
+  recentTitle:'Recently used', favEmpty:'Nothing saved yet. Open a card and tap Add to saved.', recentEmpty:'No cards used yet.',
+  dirAll:'All', dirEmployer:'Employer says', dirHelper:'Helper says', dirBoth:'Either person',
+  cat_all:'All', cat_daily:'Daily life', cat_food:'Food', cat_cleaning:'Cleaning', cat_care:'Caring for family',
+  cat_health:'Health & help', cat_rest:'Rest & holidays', cat_polite:'Polite & thanks', cat_emergency:'Emergency', cat_custom:'Custom',
+  speak:'Read aloud', addFav:'Add to saved', removeFav:'Remove from saved', close:'Close',
+  noText:'This card has no text in that language yet', noSpeech:'This device cannot read aloud. Please show the big-text card.',
+  voiceMissing:'That voice may not be installed on this device. Please show the big-text card.',
+  customAdd:'Add a custom card', customEdit:'Edit custom card', cfIcon:'Icon (one emoji)', cfYue:'Cantonese (Traditional)', cfDir:'Who says it',
+  save:'Save', cancel:'Cancel editing', saved:'Saved', deleted:'Deleted', edit:'Edit', del:'Delete',
+  confirmDel:'Delete this custom card?', customInvalid:'Please fill in the Cantonese text first',
+  customNote:'Custom cards stay on this device and are never uploaded. Tagalog / Bahasa can be left blank and filled in later.',
+  customList:'My custom cards', customEmpty:'No custom cards yet.',
+  exportBtn:'Export JSON', importBtn:'Import JSON', exported:'Backup exported', imported:'Imported {n} custom cards',
+  importFail:'Import failed: wrong file format',
+  exportNote:'The export contains only custom cards, saved cards and settings — no passwords or keys (this app uses no keys).',
+  setDisplay:'Display', showLang:'Languages shown on cards', showBoth:'Tagalog + Bahasa',
+  bigFont:'Large text', bigFontDesc:'Make all interface text bigger', contrast:'High contrast', contrastDesc:'Clear black and white, readable outdoors',
+  reduceMotion:'Reduce motion', reduceMotionDesc:'Low stimulation, no movement or flashing',
+  setSpeech:'Read aloud', speechRate:'Speech rate', testSpeech:'Test Cantonese voice', testSpeechText:'你好，唔該你，慢慢嚟唔使急。',
+  speechNote:'Reading aloud uses voices built into the device. Whether Cantonese, Tagalog or Bahasa has a voice depends on the device; if there is no voice, show the big-text card.',
+  setPrint:'Print cards', printBtn:'Print current cards',
+  printNote:'Go back to Cards, pick a category, then print — handy for the fridge door.',
+  aboutTitle:'Respect is where communication starts',
+  aboutBody1:'This app helps employers and migrant domestic workers talk both ways: either person can pick a card, show it, or have it read aloud. No payroll, attendance, monitoring or scoring.',
+  aboutBody2:'Rest, holidays, feeling unwell, contacting family — these should be easy to say. The cards deliberately include such phrases.',
+  aboutLi1:'No ads, no account, no tracking; saved and custom cards stay on the device.',
+  aboutLi2:'First open needs a network; afterwards it works offline (cached).',
+  aboutLi3:'Translations are for everyday communication, not legal or medical advice. For important matters, check official sources and ask a real person.',
+  officialTitle:'Official information (official sources prevail)',
+  officialNote:'For rights, contracts and holidays, rely on the Labour Department. This app gives no legal advice.',
+  aboutOpen:'Open source', aboutOpenBody:'MIT open source, free for anyone to use.', versionLabel:'Version',
+  updateTitle:'New version available', updateNow:'Update now', updateLater:'Remind in 7 days', updateSkip:'Skip this version'
+}
+};
+var OFFICIAL_LINKS = [
+{name:{'zh-HK':'勞工處外籍家庭傭工專題網站','zh-CN':'劳工处外籍家庭佣工专题网站','en':'Labour Department — Foreign Domestic Helpers portal'},url:'https://www.fdh.labour.gov.hk/tc/home.html'},
+{name:{'zh-HK':'勞工處《外籍家庭傭工廣東話手冊》','zh-CN':'劳工处《外籍家庭佣工广东话手册》','en':'Labour Department — Cantonese handbook for FDHs'},url:'https://www.fdh.labour.gov.hk/tc/clm.html'},
+{name:{'zh-HK':'勞工處：外籍家庭傭工僱傭事宜','zh-CN':'劳工处：外籍家庭佣工雇佣事宜','en':'Labour Department — Employment of FDHs'},url:'https://www.labour.gov.hk/tc/plan/iwFDH.htm'},
+{name:{'zh-HK':'入境事務處：外籍家庭傭工網上服務','zh-CN':'入境事务处：外籍家庭佣工网上服务','en':'Immigration Department — FDH online services'},url:'http://www.immd.gov.hk/hkt/fdh.html'}
+];
+function cardText(card, lang){ return (card && card[lang]) || ''; }
+function filterCards(cards, opt){
+  opt = opt || {};
+  var cat = opt.cat || 'all', dir = opt.dir || 'all', q = (opt.query || '').trim().toLowerCase();
+  return cards.filter(function(c){
+    if (cat !== 'all' && c.cat !== cat) return false;
+    if (dir !== 'all' && c.dir !== 'both' && c.dir !== dir) return false;
+    if (q){
+      var hay = [c.yue, c.tl, c.idn, c.en, c.icon].join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+function validateCustomCard(c){
+  if (!c || typeof c !== 'object') return 'not-object';
+  if (!c.yue || !String(c.yue).trim()) return 'yue-required';
+  if (String(c.yue).length > 120) return 'yue-too-long';
+  if (['both','employer','helper'].indexOf(c.dir) === -1) return 'bad-dir';
+  return '';
+}
+function sanitizeCustom(c, makeId){
+  return {
+    id: (c.id && String(c.id).indexOf('custom-') === 0) ? String(c.id) : makeId(),
+    cat: 'custom', icon: String(c.icon || '💬').slice(0, 8) || '💬',
+    dir: ['both','employer','helper'].indexOf(c.dir) >= 0 ? c.dir : 'both',
+    yue: String(c.yue || '').trim().slice(0, 120),
+    tl: String(c.tl || '').trim().slice(0, 160),
+    idn: String(c.idn || '').trim().slice(0, 160),
+    en: String(c.en || '').trim().slice(0, 160)
+  };
+}
+function buildExport(state){
+  return JSON.stringify({
+    app: 'homehelper-talk-cards-hk', version: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    customCards: state.customCards || [], favs: state.favs || [],
+    settings: { showLang: state.settings.showLang, bigFont: !!state.settings.bigFont,
+      contrast: !!state.settings.contrast, reduceMotion: !!state.settings.reduceMotion,
+      rate: state.settings.rate }
+  }, null, 2);
+}
+function parseImport(text, makeId){
+  var data = JSON.parse(text);
+  if (!data || data.app !== 'homehelper-talk-cards-hk') throw new Error('bad-file');
+  var cards = (Array.isArray(data.customCards) ? data.customCards : [])
+    .map(function(c){ return sanitizeCustom(c, makeId); })
+    .filter(function(c){ return !validateCustomCard(c); });
+  var favs = (Array.isArray(data.favs) ? data.favs : []).filter(function(x){ return typeof x === 'string'; });
+  return { customCards: cards, favs: favs, settings: (data.settings && typeof data.settings === 'object') ? data.settings : {} };
+}
+function compareVersion(a, b){
+  var pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+  for (var i = 0; i < 3; i++){ var d = (pa[i]||0) - (pb[i]||0); if (d) return d; }
+  return 0;
+}
+function shouldCheckUpdate(lastCheck, now){ return !lastCheck || (now - lastCheck) >= 24*60*60*1000; }
+if (typeof module !== 'undefined' && module.exports){
+  module.exports = { APP_VERSION: APP_VERSION, CATS: CATS, CARDS: CARDS, I18N: I18N,
+    OFFICIAL_LINKS: OFFICIAL_LINKS, filterCards: filterCards, validateCustomCard: validateCustomCard,
+    sanitizeCustom: sanitizeCustom, buildExport: buildExport, parseImport: parseImport,
+    compareVersion: compareVersion, shouldCheckUpdate: shouldCheckUpdate };
+}
+</script>
+<script id="ui">
+'use strict';
+(function(){
+if (typeof document === 'undefined') return;
+var LS = 'hhtc-v1-';
+function load(key, fallback){ try{ var v = localStorage.getItem(LS+key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function save(key, val){ try{ localStorage.setItem(LS+key, JSON.stringify(val)); }catch(e){} }
+var state = {
+  lang: load('lang', 'zh-HK'), mode: load('mode', 'general'),
+  cat: 'all', dir: 'all', query: '', view: 'cards',
+  favs: load('favs', []), recent: load('recent', []),
+  customCards: load('customCards', []),
+  settings: Object.assign({showLang:'both', bigFont:false, contrast:false, reduceMotion:false, rate:1}, load('settings', {})),
+  editingId: null, currentCard: null
+};
+function t(key){ return (I18N[state.lang] && I18N[state.lang][key]) || I18N['zh-HK'][key] || key; }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function allCards(){ return CARDS.concat(state.customCards); }
+function findCard(id){ return allCards().filter(function(c){ return c.id === id; })[0]; }
+function toast(msg){ var el = $('toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.hidden = true; }, 2600); }
+
+/* ---------- speech ---------- */
+var SPEECH_LANG = { yue:'zh-HK', tl:'fil-PH', idn:'id-ID' };
+function speak(text, kind){
+  if (!text) { toast(t('noText')); return; }
+  if (!('speechSynthesis' in window)) { toast(t('noSpeech')); return; }
+  try{
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = SPEECH_LANG[kind] || 'zh-HK';
+    u.rate = state.settings.rate || 1;
+    var voices = speechSynthesis.getVoices() || [];
+    var want = u.lang.toLowerCase(), base = want.split('-')[0];
+    var v = voices.filter(function(x){ return x.lang && x.lang.toLowerCase() === want; })[0]
+      || voices.filter(function(x){ return x.lang && x.lang.toLowerCase().indexOf(base) === 0; })[0]
+      || (kind === 'tl' ? voices.filter(function(x){ return x.lang && x.lang.toLowerCase().indexOf('tl') === 0; })[0] : null);
+    if (v) u.voice = v; else if (kind !== 'yue') toast(t('voiceMissing'));
+    speechSynthesis.speak(u);
+  }catch(e){ toast(t('noSpeech')); }
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+/* ---------- rendering ---------- */
+function cardHTML(c){
+  var fav = state.favs.indexOf(c.id) >= 0;
+  var show = state.settings.showLang;
+  var lines = '';
+  if (show === 'both' || show === 'tl') lines += '<span class="tl"><span class="langtag">TL</span>' + esc(c.tl || '—') + '</span>';
+  if (show === 'both' || show === 'idn') lines += '<span class="idn"><span class="langtag">ID</span>' + esc(c.idn || '—') + '</span>';
+  return '<button type="button" class="card" data-card="' + esc(c.id) + '" aria-label="' + esc(c.yue) + '">'
+    + (fav ? '<span class="favmark" aria-hidden="true">★</span>' : '')
+    + '<span class="icon" aria-hidden="true">' + esc(c.icon) + '</span>'
+    + '<span class="yue" lang="zh-Hant-HK">' + esc(c.yue) + '</span>' + lines + '</button>';
+}
+function renderGrid(el, cards){ el.innerHTML = cards.map(cardHTML).join(''); }
+function renderCards(){
+  var cards = filterCards(allCards(), {cat: state.cat, dir: state.dir, query: state.query});
+  renderGrid($('cardGrid'), cards);
+  $('emptyState').hidden = cards.length > 0;
+  $('resultCount').textContent = t('resultCount').replace('{n}', cards.length);
+}
+function renderFavRecent(){
+  var favCards = state.favs.map(findCard).filter(Boolean);
+  renderGrid($('favGrid'), favCards); $('favEmpty').hidden = favCards.length > 0;
+  var recCards = state.recent.map(findCard).filter(Boolean);
+  renderGrid($('recentGrid'), recCards); $('recentEmpty').hidden = recCards.length > 0;
+}
+function renderDirBar(){
+  var dirs = [['all','dirAll'],['employer','dirEmployer'],['helper','dirHelper']];
+  $('dirBar').innerHTML = dirs.map(function(d){
+    return '<button type="button" data-dir="' + d[0] + '" aria-pressed="' + (state.dir === d[0]) + '">' + esc(t(d[1])) + '</button>';
+  }).join('');
+}
+function renderChips(){
+  $('catChips').innerHTML = CATS.map(function(c){
+    return '<button type="button" data-cat="' + c.id + '" aria-pressed="' + (state.cat === c.id) + '">'
+      + c.icon + ' ' + esc(t('cat_' + c.id)) + '</button>';
+  }).join('');
+}
+function renderEmergency(){
+  var ids = [['emg-999','999'],['emg-sick','唔舒服'],['emg-rest','要休息']];
+  $('emergencyStrip').innerHTML = ids.map(function(pair){
+    var c = findCard(pair[0]); if (!c) return '';
+    return '<button type="button" data-card="' + c.id + '" aria-label="' + esc(c.yue) + '">' + esc(c.icon) + ' ' + esc(pair[1]) + '</button>';
+  }).join('');
+  $('emergencyStrip').setAttribute('aria-label', t('cat_emergency'));
+}
+function renderNav(){
+  var items = [['cards','🃏','navCards'],['fav','⭐','navFav']];
+  if (state.mode === 'advanced'){ items.push(['custom','✏️','navCustom'],['settings','⚙️','navSettings']); }
+  items.push(['about','ℹ️','navAbout']);
+  $('bottomNav').innerHTML = items.map(function(it){
+    return '<button type="button" data-view="' + it[0] + '"' + (state.view === it[0] ? ' aria-current="page"' : '') + '>'
+      + '<span class="nic" aria-hidden="true">' + it[1] + '</span>' + esc(t(it[2])) + '</button>';
+  }).join('');
+}
+function renderCustomList(){
+  var el = $('customList');
+  el.innerHTML = state.customCards.map(function(c){
+    return '<div class="customitem"><span style="font-size:1.6em" aria-hidden="true">' + esc(c.icon) + '</span>'
+      + '<div class="grow"><strong>' + esc(c.yue) + '</strong><br><span class="note">' + esc(c.tl || '') + (c.idn ? ' · ' + esc(c.idn) : '') + '</span></div>'
+      + '<button type="button" class="btn" data-edit="' + esc(c.id) + '">' + esc(t('edit')) + '</button>'
+      + '<button type="button" class="btn danger" data-del="' + esc(c.id) + '">' + esc(t('del')) + '</button></div>';
+  }).join('');
+  $('customEmpty').hidden = state.customCards.length > 0;
+}
+function renderOfficial(){
+  $('officialLinks').innerHTML = OFFICIAL_LINKS.map(function(l){
+    return '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name[state.lang] || l.name['zh-HK']) + '</a></li>';
+  }).join('');
+}
+function applyI18n(){
+  document.documentElement.lang = state.lang === 'zh-HK' ? 'zh-Hant-HK' : (state.lang === 'zh-CN' ? 'zh-Hans' : 'en');
+  document.title = t('appName') + ' HomeHelper Talk Cards HK';
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === state.lang)); });
+  document.querySelectorAll('[data-mode]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === state.mode)); });
+  $('modeSeg').setAttribute('aria-label', t('modeLabel'));
+  $('verLabel').textContent = 'v' + APP_VERSION;
+  $('verLabel2').textContent = APP_VERSION;
+}
+function applySettings(){
+  document.body.classList.toggle('advanced', state.mode === 'advanced');
+  document.body.classList.toggle('bigfont', !!state.settings.bigFont);
+  document.body.classList.toggle('contrast', !!state.settings.contrast);
+  document.body.classList.toggle('reduce-motion', !!state.settings.reduceMotion);
+  $('showLangSel').value = state.settings.showLang;
+  $('swBigFont').setAttribute('aria-checked', String(!!state.settings.bigFont));
+  $('swContrast').setAttribute('aria-checked', String(!!state.settings.contrast));
+  $('swMotion').setAttribute('aria-checked', String(!!state.settings.reduceMotion));
+  $('rateRange').value = state.settings.rate;
+  $('rateVal').textContent = Number(state.settings.rate).toFixed(1);
+  save('settings', state.settings); save('mode', state.mode); save('lang', state.lang);
+}
+function renderAll(){
+  applyI18n(); applySettings(); renderDirBar(); renderChips(); renderEmergency();
+  renderCards(); renderFavRecent(); renderCustomList(); renderOfficial(); renderNav();
+}
+function showView(view){
+  state.view = view;
+  ['cards','fav','custom','settings','about'].forEach(function(v){ $('view-' + v).hidden = v !== view; });
+  renderNav();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- show card overlay ---------- */
+var lastFocus = null;
+function openCard(id){
+  var c = findCard(id); if (!c) return;
+  state.currentCard = c;
+  state.recent = [id].concat(state.recent.filter(function(x){ return x !== id; })).slice(0, 12);
+  save('recent', state.recent);
+  $('showIcon').textContent = c.icon;
+  $('showYue').textContent = c.yue;
+  $('showTl').textContent = c.tl || '—';
+  $('showIdn').textContent = c.idn || '—';
+  var show = state.settings.showLang;
+  $('showTlLine').hidden = show === 'idn';
+  $('showIdnLine').hidden = show === 'tl';
+  updateFavBtn();
+  lastFocus = document.activeElement;
+  $('showOverlay').hidden = false;
+  $('showCloseBtn').focus();
+  renderFavRecent();
+}
+function updateFavBtn(){
+  var c = state.currentCard; if (!c) return;
+  var fav = state.favs.indexOf(c.id) >= 0;
+  $('showFavBtn').innerHTML = (fav ? '★ ' : '☆ ') + esc(t(fav ? 'removeFav' : 'addFav'));
+}
+function closeCard(){
+  $('showOverlay').hidden = true;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', function(e){
+  var cardBtn = e.target.closest('[data-card]');
+  if (cardBtn){ openCard(cardBtn.getAttribute('data-card')); return; }
+  var langBtn = e.target.closest('[data-lang]');
+  if (langBtn){ state.lang = langBtn.getAttribute('data-lang'); renderAll(); return; }
+  var modeBtn = e.target.closest('[data-mode]');
+  if (modeBtn){
+    state.mode = modeBtn.getAttribute('data-mode');
+    if (state.mode === 'general' && (state.view === 'custom' || state.view === 'settings')) showView('cards');
+    renderAll(); toast(t(state.mode === 'advanced' ? 'modeAdvancedOn' : 'modeGeneralOn')); return;
+  }
+  var dirBtn = e.target.closest('[data-dir]');
+  if (dirBtn){ state.dir = dirBtn.getAttribute('data-dir'); renderDirBar(); renderCards(); return; }
+  var catBtn = e.target.closest('[data-cat]');
+  if (catBtn){ state.cat = catBtn.getAttribute('data-cat'); renderChips(); renderCards(); return; }
+  var viewBtn = e.target.closest('[data-view]');
+  if (viewBtn){ showView(viewBtn.getAttribute('data-view')); return; }
+  var speakBtn = e.target.closest('[data-speak]');
+  if (speakBtn && state.currentCard){
+    var kind = speakBtn.getAttribute('data-speak');
+    speak(state.currentCard[kind], kind); return;
+  }
+  var editBtn = e.target.closest('[data-edit]');
+  if (editBtn){
+    var c = findCard(editBtn.getAttribute('data-edit')); if (!c) return;
+    state.editingId = c.id;
+    $('cfIcon').value = c.icon; $('cfYue').value = c.yue; $('cfTl').value = c.tl;
+    $('cfIdn').value = c.idn; $('cfEn').value = c.en; $('cfDir').value = c.dir;
+    $('customFormTitle').textContent = t('customEdit');
+    $('cfCancel').hidden = false;
+    $('cfYue').focus(); return;
+  }
+  var delBtn = e.target.closest('[data-del]');
+  if (delBtn){
+    if (!confirm(t('confirmDel'))) return;
+    var id = delBtn.getAttribute('data-del');
+    state.customCards = state.customCards.filter(function(c){ return c.id !== id; });
+    state.favs = state.favs.filter(function(x){ return x !== id; });
+    save('customCards', state.customCards); save('favs', state.favs);
+    renderAll(); toast(t('deleted')); return;
+  }
+});
+$('searchInput').addEventListener('input', function(e){ state.query = e.target.value; renderCards(); });
+$('showCloseBtn').addEventListener('click', closeCard);
+$('showFavBtn').addEventListener('click', function(){
+  var c = state.currentCard; if (!c) return;
+  if (state.favs.indexOf(c.id) >= 0) state.favs = state.favs.filter(function(x){ return x !== c.id; });
+  else state.favs.push(c.id);
+  save('favs', state.favs); updateFavBtn(); renderCards(); renderFavRecent();
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && !$('showOverlay').hidden) closeCard();
+});
+function makeId(){ return 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); }
+$('customForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var c = sanitizeCustom({ id: state.editingId || '', icon: $('cfIcon').value, yue: $('cfYue').value,
+    tl: $('cfTl').value, idn: $('cfIdn').value, en: $('cfEn').value, dir: $('cfDir').value }, makeId);
+  if (validateCustomCard(c)){ toast(t('customInvalid')); return; }
+  if (state.editingId) state.customCards = state.customCards.map(function(x){ return x.id === c.id ? c : x; });
+  else state.customCards.push(c);
+  save('customCards', state.customCards);
+  state.editingId = null; e.target.reset(); $('cfIcon').value = '💬';
+  $('customFormTitle').textContent = t('customAdd'); $('cfCancel').hidden = true;
+  renderAll(); toast(t('saved'));
+});
+$('cfCancel').addEventListener('click', function(){
+  state.editingId = null; $('customForm').reset(); $('cfIcon').value = '💬';
+  $('customFormTitle').textContent = t('customAdd'); $('cfCancel').hidden = true;
+});
+$('exportBtn').addEventListener('click', function(){
+  var blob = new Blob([buildExport(state)], {type: 'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'homehelper-talk-cards-backup.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast(t('exported'));
+});
+$('importBtn').addEventListener('click', function(){ $('importFile').click(); });
+$('importFile').addEventListener('change', function(e){
+  var f = e.target.files[0]; if (!f) return;
+  f.text().then(function(text){
+    try{
+      var data = parseImport(text, makeId);
+      var existing = {};
+      state.customCards.forEach(function(c){ existing[c.id] = true; });
+      data.customCards.forEach(function(c){ if (!existing[c.id]) state.customCards.push(c); });
+      data.favs.forEach(function(id){ if (state.favs.indexOf(id) === -1) state.favs.push(id); });
+      if (data.settings && data.settings.showLang) state.settings = Object.assign(state.settings, data.settings);
+      save('customCards', state.customCards); save('favs', state.favs);
+      renderAll(); toast(t('imported').replace('{n}', data.customCards.length));
+    }catch(err){ toast(t('importFail')); }
+    e.target.value = '';
+  });
+});
+$('showLangSel').addEventListener('change', function(e){ state.settings.showLang = e.target.value; applySettings(); renderCards(); });
+[['swBigFont','bigFont'],['swContrast','contrast'],['swMotion','reduceMotion']].forEach(function(pair){
+  $(pair[0]).addEventListener('click', function(){
+    state.settings[pair[1]] = !state.settings[pair[1]]; applySettings();
+  });
+});
+$('rateRange').addEventListener('input', function(e){
+  state.settings.rate = Number(e.target.value); $('rateVal').textContent = state.settings.rate.toFixed(1);
+  save('settings', state.settings);
+});
+$('testSpeechBtn').addEventListener('click', function(){ speak(t('testSpeechText'), 'yue'); });
+$('printBtn').addEventListener('click', function(){ showView('cards'); setTimeout(function(){ window.print(); }, 60); });
+
+/* ---------- update check (daily, same-origin, silent offline) ---------- */
+function checkUpdate(){
+  var now = Date.now();
+  if (!shouldCheckUpdate(load('lastUpdateCheck', 0), now)) return;
+  if (!navigator.onLine) return;
+  fetch('version.json', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
+    save('lastUpdateCheck', now);
+    if (!v || !v.version) return;
+    if (compareVersion(v.version, APP_VERSION) <= 0) return;
+    if (load('skipVersion', '') === v.version) return;
+    if (load('updateSnoozeUntil', 0) > now) return;
+    var notes = (v.notes && (v.notes[state.lang] || v.notes['zh-HK'])) || '';
+    $('updateNotes').textContent = ' v' + v.version + (notes ? ' — ' + notes : '');
+    $('updateBar').hidden = false;
+    $('updateNowBtn').onclick = function(){ location.reload(); };
+    $('updateLaterBtn').onclick = function(){ save('updateSnoozeUntil', now + 7*24*60*60*1000); $('updateBar').hidden = true; };
+    $('updateSkipBtn').onclick = function(){ save('skipVersion', v.version); $('updateBar').hidden = true; };
+  }).catch(function(){ /* offline: silent */ });
+}
+
+/* ---------- autotest (for headless test harness) ---------- */
+function runAutotest(){
+  var results = [];
+  function ok(cond, name){ results.push((cond ? 'PASS' : 'FAIL') + ' ' + name); }
+  ok(CARDS.length >= 64, 'cards>=64 got ' + CARDS.length);
+  ok(CARDS.every(function(c){ return c.yue && c.tl && c.idn && c.en && c.icon; }), 'all cards 4-lang complete');
+  ok(['emg-999','emg-sick','emg-rest'].every(function(id){ return !!findCard(id); }), 'emergency quick cards exist');
+  ok(filterCards(allCards(), {dir:'helper'}).length >= 20, 'helper-direction cards>=20');
+  ok(filterCards(allCards(), {query:'999'}).length >= 1, 'search 999');
+  var langs = Object.keys(I18N);
+  var base = Object.keys(I18N['zh-HK']).sort().join(',');
+  ok(langs.every(function(l){ return Object.keys(I18N[l]).sort().join(',') === base; }), 'i18n keys equal');
+  ok(document.documentElement.scrollWidth <= window.innerWidth + 1, 'no horizontal overflow w=' + window.innerWidth);
+  ok(document.querySelectorAll('#cardGrid .card').length > 0, 'grid rendered');
+  openCard('emg-999');
+  ok(!$('showOverlay').hidden && $('showYue').textContent.length > 0, 'overlay opens');
+  closeCard();
+  showView('fav'); ok(!$('view-fav').hidden, 'fav view');
+  showView('cards');
+  var pre = document.createElement('pre'); pre.id = 'autotest-results';
+  pre.textContent = results.join('\n');
+  document.body.appendChild(pre);
+  document.title = results.some(function(r){ return r.indexOf('FAIL') === 0; }) ? 'AUTOTEST-FAIL' : 'AUTOTEST-PASS';
+}
+
+renderAll();
+showView('cards');
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+if (location.search.indexOf('autotest=1') >= 0) runAutotest();
+else setTimeout(checkUpdate, 1500);
+})();
+</script>
+</body>
+</html>
