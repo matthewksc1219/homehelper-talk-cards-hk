@@ -132,18 +132,61 @@ ul.tight{margin:6px 0;padding-left:1.3em}
   .showline .txt{font-size:1.55em}
   h1{font-size:1.02em}
   main{padding-top:10px}
-  .hero{padding:12px 14px;margin-bottom:10px}
-  .hero .big{font-size:1.08em}
+  .hero{padding:9px 12px;margin-bottom:8px}
+  .hero p{margin:0}
+  .hero .big{font-size:1em}
   .hero p:last-child{display:none}
-  .emergency-strip{flex-wrap:nowrap;margin-bottom:10px}
-  .emergency-strip button{flex:1 1 0;min-height:52px;font-size:.98em;padding:6px 4px}
+  .emergency-strip{flex-wrap:nowrap;margin-bottom:8px}
+  .emergency-strip button{flex:1 1 0;min-height:48px;font-size:.98em;padding:4px}
+  .quickrow{margin-bottom:8px}
   .dirbar{margin-bottom:8px}
-  .dirbar button{min-height:48px}
+  .dirbar button{min-height:48px;padding:6px 8px}
   .searchrow{margin-bottom:8px}
-  .chips{padding-bottom:8px}
+  .searchrow input{min-height:48px;padding:8px 12px}
+  .chips{padding-bottom:6px}
+  #resultCount{margin:2px 0 8px}
   .chips button{min-height:44px;padding:6px 12px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+.quickrow{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.quickrow .qlab{flex:none;font-weight:800;color:var(--accent);font-size:.95em}
+.quickscroll{display:flex;gap:8px;overflow-x:auto;padding:2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.quickscroll button{flex:none;min-height:52px;border-radius:999px;border:2px solid var(--accent);background:var(--surface2);
+  padding:8px 18px;font-weight:800;white-space:nowrap}
+.verify-badge{display:inline-block;font-size:.78em;font-weight:800;color:var(--accent2);border:1.5px solid var(--accent2);
+  border-radius:8px;padding:2px 8px;margin-top:6px}
+body.contrast .verify-badge{color:var(--accent2)}
+.stripbar{background:var(--surface);border:2px solid var(--accent);border-radius:var(--radius);padding:14px;margin:0 0 14px}
+.stripbar h3{margin:0 0 8px;font-size:1.05em}
+.stripitems{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.stripitem{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:999px;padding:4px 6px 4px 14px;font-weight:700;max-width:100%}
+.stripitem .stxt{overflow-wrap:anywhere}
+.stripitem button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--surface);font-weight:800}
+.stripctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stripctl select{min-height:48px}
+.comboitem{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.comboitem .grow{flex:1;min-width:160px;overflow-wrap:anywhere}
+.speak.slow{background:var(--surface);color:var(--accent)}
+.showline .speakrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.facewrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:0;min-height:calc(100dvh - 76px)}
+.facehalf{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:var(--surface);border:2px solid var(--border);border-radius:24px;padding:16px;text-align:center}
+.facehalf.top{transform:rotate(180deg)}
+.facehalf .ficon{font-size:2.6em;line-height:1.1}
+.facehalf .ftxt{font-size:1.8em;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.facehalf .flang{font-size:.85em;font-weight:800;color:var(--accent)}
+.facemid{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px 4px}
+.facemid .btn{min-height:52px}
+@media (max-width:520px){
+  .facehalf .ftxt{font-size:1.4em}
+  .facehalf .ficon{font-size:2.1em}
+  .facemid .btn{padding:8px 14px}
+  .quickrow{margin-bottom:8px}
+  .quickscroll button{min-height:48px;padding:6px 14px}
+}
+@media print{ .quickrow,.stripbar{display:none!important} }
 @media print{
   header,nav.bottom,.dirbar,.searchrow,.chips,.emergency-strip,.hero,.updatebar,.toast,.overlay,.noprint{display:none!important}
   body{background:#fff;font-size:14pt}
@@ -159,7 +202,7 @@ ul.tight{margin:6px 0;padding-left:1.3em}
   <img src="assets/icon.svg" alt="" width="40" height="40">
   <div class="titlebox">
     <h1 data-i18n="appName">家傭溝通圖卡</h1>
-    <p class="subtitle">HomeHelper Talk Cards HK · <span id="verLabel">v1.0.0</span></p>
+    <p class="subtitle">HomeHelper Talk Cards HK · <span id="verLabel">v1.1.0</span></p>
   </div>
   <div class="headctl">
     <div class="seg" role="group" aria-label="Language / 語言">
@@ -181,12 +224,35 @@ ul.tight{margin:6px 0;padding-left:1.3em}
       <p data-i18n="heroBody">廣東話、Tagalog、Bahasa Indonesia 三語對照，僱主同姐姐都可以主動開口。唔使帳號，資料只存喺呢部裝置。</p>
     </div>
     <div class="emergency-strip" id="emergencyStrip" role="group"></div>
+    <div class="quickrow">
+      <span class="qlab" id="quickLabel" data-i18n="quickTitle">⚡ 快速回應</span>
+      <div class="quickscroll" id="quickScroll" role="group" aria-labelledby="quickLabel"></div>
+    </div>
     <div class="dirbar" id="dirBar" role="group"></div>
     <div class="searchrow">
       <label class="sr-only" for="searchInput" data-i18n="searchLabel">搜尋圖卡</label>
       <input type="search" id="searchInput" data-i18n-ph="searchPh" placeholder="搜尋：食飯、休息、唔舒服…" autocomplete="off">
     </div>
     <div class="chips" id="catChips" role="group"></div>
+    <div class="stripbar" id="stripBar" hidden>
+      <h3 data-i18n="stripTitle">🧩 組句條</h3>
+      <div class="stripitems" id="stripItems"></div>
+      <p class="note" id="stripEmpty" data-i18n="stripEmpty">未揀卡。開一張卡，撳「加入組句」，就可以順序讀出幾句。</p>
+      <div class="stripctl">
+        <label class="sr-only" for="stripLangSel" data-i18n="stripLang">朗讀語言</label>
+        <select id="stripLangSel">
+          <option value="yue">廣東話</option>
+          <option value="tl">Tagalog</option>
+          <option value="idn">Bahasa</option>
+          <option value="en">English</option>
+        </select>
+        <button type="button" class="btn primary" id="stripSpeakBtn" data-i18n="stripSpeak">順序讀出</button>
+        <button type="button" class="btn" id="stripStopBtn" hidden data-i18n="stripStop">停</button>
+        <button type="button" class="btn" id="stripClearBtn" data-i18n="stripClear">清除</button>
+        <button type="button" class="btn" id="stripSaveBtn" data-i18n="stripSave">儲存組合</button>
+      </div>
+      <div id="comboList"></div>
+    </div>
     <p class="note" id="resultCount" aria-live="polite"></p>
     <div class="grid" id="cardGrid"></div>
     <div class="empty" id="emptyState" hidden>
@@ -296,29 +362,80 @@ ul.tight{margin:6px 0;padding-left:1.3em}
       <p class="note" data-i18n="officialNote">權益、合約、假期等問題，請以勞工處官方資料為準，本程式唔提供法律意見。</p>
     </div>
     <div class="panel">
+      <h3 data-i18n="verifyTitle">譯文核實</h3>
+      <p data-i18n="verifyBody">譯文由製作方認真核對，但未經 Tagalog／Bahasa 母語者全面核實。標有「待母語核實」嘅圖卡，係我哋自己都唔完全肯定嘅譯法，請特別留意。</p>
+      <p><span data-i18n="handbookNote">想學多啲廣東話，可以睇勞工處官方手冊（撳先開，內容以官方為準）：</span>
+      <a href="https://www.fdh.labour.gov.hk/tc/clm.html" target="_blank" rel="noopener" data-i18n="handbookLink">勞工處《外籍家庭傭工廣東話手冊》</a></p>
+      <h3 data-i18n="reportTitle">回報錯譯／建議更好講法</h3>
+      <p class="note" data-i18n="reportNote">只存喺呢部裝置，唔上傳、唔收集對話。你可以匯出 JSON，自己決定點分享（例如貼去 GitHub Issues）。</p>
+      <div class="field"><label for="reportCardSel" data-i18n="reportCard">邊張卡</label>
+        <select id="reportCardSel"></select></div>
+      <div class="field"><label for="reportText" data-i18n="reportText">你嘅建議講法</label>
+        <textarea id="reportText" rows="3" maxlength="500"></textarea></div>
+      <div class="btnrow">
+        <button type="button" class="btn primary" id="reportSaveBtn" data-i18n="reportSave">儲存回報</button>
+        <button type="button" class="btn" id="reportExportBtn" data-i18n="reportExport">匯出回報 JSON</button>
+      </div>
+      <div id="reportList"></div>
+      <div class="empty" id="reportEmpty"><p data-i18n="reportEmpty">未有回報記錄。</p></div>
+    </div>
+    <div class="panel">
       <h3 data-i18n="aboutOpen">開源</h3>
       <p><span data-i18n="aboutOpenBody">MIT 開源，免費，任何人都可以用。</span>
       <a href="https://github.com/matthewksc1219/homehelper-talk-cards-hk" target="_blank" rel="noopener">GitHub</a></p>
-      <p class="note"><span data-i18n="versionLabel">版本</span> <span id="verLabel2">1.0.0</span></p>
+      <p class="note"><span data-i18n="versionLabel">版本</span> <span id="verLabel2">1.1.0</span></p>
     </div>
   </section>
 </main>
 
 <div class="overlay" id="showOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="showYue">
-  <div class="showcard">
+  <div class="showcard" id="showNormal">
     <div class="icon" id="showIcon" aria-hidden="true">💬</div>
+    <div id="showVerify"></div>
     <div class="showline"><span class="langtag">廣東話</span>
       <div class="txt" id="showYue"></div>
-      <button type="button" class="speak" data-speak="yue">🔊 <span data-i18n="speak">讀出嚟</span></button></div>
+      <div class="speakrow">
+        <button type="button" class="speak" data-speak="yue">🔊 <span data-i18n="speak">讀出嚟</span></button>
+        <button type="button" class="speak slow" data-speak-slow="yue">🐢 <span data-i18n="speakSlow">慢慢讀</span></button>
+      </div></div>
     <div class="showline" id="showTlLine"><span class="langtag">Tagalog</span>
       <div class="txt" id="showTl"></div>
-      <button type="button" class="speak" data-speak="tl">🔊 <span data-i18n="speak">讀出嚟</span></button></div>
+      <div class="speakrow">
+        <button type="button" class="speak" data-speak="tl">🔊 <span data-i18n="speak">讀出嚟</span></button>
+        <button type="button" class="speak slow" data-speak-slow="tl">🐢 <span data-i18n="speakSlow">慢慢讀</span></button>
+      </div></div>
     <div class="showline" id="showIdnLine"><span class="langtag">Bahasa</span>
       <div class="txt" id="showIdn"></div>
-      <button type="button" class="speak" data-speak="idn">🔊 <span data-i18n="speak">讀出嚟</span></button></div>
+      <div class="speakrow">
+        <button type="button" class="speak" data-speak="idn">🔊 <span data-i18n="speak">讀出嚟</span></button>
+        <button type="button" class="speak slow" data-speak-slow="idn">🐢 <span data-i18n="speakSlow">慢慢讀</span></button>
+      </div></div>
     <div class="btnrow">
+      <button type="button" class="btn" id="showFaceBtn">🔄 <span data-i18n="faceMode">面對面</span></button>
+      <button type="button" class="btn" id="showStripBtn" hidden>🧩 <span data-i18n="addStrip">加入組句</span></button>
       <button type="button" class="btn" id="showFavBtn">☆ <span data-i18n="addFav">加入收藏</span></button>
+      <button type="button" class="btn" id="showReportBtn" hidden data-i18n="reportThis">回報譯文</button>
       <button type="button" class="btn primary" id="showCloseBtn" data-i18n="close">閂返</button>
+    </div>
+  </div>
+  <div class="facewrap" id="faceWrap" hidden>
+    <div class="facehalf top" id="faceTop">
+      <div class="ficon" id="faceTopIcon" aria-hidden="true">💬</div>
+      <div class="flang" id="faceTopLang">Tagalog</div>
+      <div class="ftxt" id="faceTopTxt"></div>
+      <button type="button" class="speak" id="faceTopSpeak">🔊 <span data-i18n="speak">讀出嚟</span></button>
+    </div>
+    <div class="facemid">
+      <button type="button" class="btn" id="faceLangTl" aria-pressed="true">Tagalog</button>
+      <button type="button" class="btn" id="faceLangIdn" aria-pressed="false">Bahasa</button>
+      <button type="button" class="btn" id="faceSwapBtn">⇅ <span data-i18n="faceSwap">上下互換</span></button>
+      <button type="button" class="btn primary" id="faceExitBtn" data-i18n="faceExit">退出面對面</button>
+    </div>
+    <div class="facehalf" id="faceBottom">
+      <div class="ficon" id="faceBottomIcon" aria-hidden="true">💬</div>
+      <div class="flang" id="faceBottomLang">廣東話</div>
+      <div class="ftxt" id="faceBottomTxt"></div>
+      <button type="button" class="speak" id="faceBottomSpeak">🔊 <span data-i18n="speak">讀出嚟</span></button>
     </div>
   </div>
 </div>
@@ -338,12 +455,13 @@ ul.tight{margin:6px 0;padding-left:1.3em}
 <noscript><p style="padding:20px">請開啟 JavaScript 先用到圖卡。Please enable JavaScript.</p></noscript>
 <script id="app">
 'use strict';
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '1.1.0';
 var CATS = [
   {id:'all', icon:'🌈'}, {id:'daily', icon:'🏠'}, {id:'food', icon:'🍚'},
   {id:'cleaning', icon:'🧹'}, {id:'care', icon:'🧸'}, {id:'health', icon:'🩺'},
   {id:'rest', icon:'🌿'}, {id:'polite', icon:'🙏'}, {id:'emergency', icon:'🚨'},
-  {id:'custom', icon:'✏️'}
+  {id:'clinic', icon:'🏥'}, {id:'pickup', icon:'🎒'}, {id:'festival', icon:'🎉'},
+  {id:'repair', icon:'🛠️'}, {id:'custom', icon:'✏️'}
 ];
 var CARDS = [
 {id:"d01",cat:"daily",icon:"⏰",dir:"employer",yue:"麻煩你聽朝七點起身準備，好唔好？",tl:"Pakiusap, gumising ka bukas nang alas-siyete ng umaga para maghanda, okay ba?",idn:"Tolong bangun besok pukul tujuh pagi untuk bersiap, ya?",en:"Could you please wake up at seven tomorrow morning to get ready?"},
@@ -417,7 +535,44 @@ var CARDS = [
 {id:"e06",cat:"emergency",icon:"🆘",dir:"employer",yue:"你唔舒服就即刻話我知，我會幫你。",tl:"Kung masama ang pakiramdam mo, sabihin mo agad sa akin; tutulungan kita.",idn:"Jika Anda merasa tidak enak badan, segera beri tahu saya; saya akan membantu Anda.",en:"If you feel unwell, tell me right away and I will help you."},
 {id:"e07",cat:"emergency",icon:"🔒",dir:"employer",yue:"有陌生人敲門，唔好開門，即刻話我知。",tl:"Kung may estrangherong kumakatok, huwag buksan ang pinto; sabihin mo agad sa akin.",idn:"Jika ada orang asing mengetuk pintu, jangan buka pintu; segera beri tahu saya.",en:"If a stranger knocks, do not open the door; tell me right away."},
 {id:"e08",cat:"emergency",icon:"⚡",dir:"helper",yue:"我聞到燶味／煤氣味，好危險！",tl:"May naamoy po akong amoy sunog o gas; mapanganib po ito!",idn:"Saya mencium bau hangus atau gas; ini berbahaya!",en:"I can smell burning or gas; this is dangerous!"},
-{id:"e09",cat:"emergency",icon:"🏃",dir:"both",yue:"地震／打風啦，留喺安全地方，唔好出街。",tl:"May lindol o bagyo po; manatili po sa ligtas na lugar at huwag lumabas.",idn:"Ada gempa atau topan; tetaplah di tempat yang aman dan jangan keluar.",en:"There is an earthquake or typhoon; stay in a safe place and do not go out."}
+{id:"e09",cat:"emergency",icon:"🏃",dir:"both",yue:"地震／打風啦，留喺安全地方，唔好出街。",tl:"May lindol o bagyo po; manatili po sa ligtas na lugar at huwag lumabas.",idn:"Ada gempa atau topan; tetaplah di tempat yang aman dan jangan keluar.",en:"There is an earthquake or typhoon; stay in a safe place and do not go out."},
+{id:"md01",cat:"clinic",icon:"🏥",dir:"employer",yue:"覆診日期係下星期二，我陪你去登記。",tl:"Ang follow-up check-up mo ay sa susunod na Martes; sasamahan kitang magparehistro.",idn:"Jadwal kontrol Anda Selasa depan; saya akan menemani Anda mendaftar.",en:"Your follow-up appointment is next Tuesday; I will go with you to register."},
+{id:"md02",cat:"clinic",icon:"💊",dir:"employer",yue:"醫生開嘅藥要食晒，唔好自己停藥。",tl:"Inumin mo ang lahat ng gamot na ibinigay ng doktor; huwag mong ihinto nang kusa.",idn:"Habiskan obat dari dokter; jangan berhenti meminumnya sendiri.",en:"Please finish the medicine the doctor prescribed; do not stop taking it on your own."},
+{id:"md03",cat:"clinic",icon:"🤒",dir:"helper",yue:"我覆診嗰陣，可唔可以請醫生寫病假紙俾我？",tl:"Sa follow-up ko po, maaari po ba akong humingi ng medical certificate sa doktor?",idn:"Saat kontrol, bolehkah saya meminta surat keterangan sakit dari dokter?",en:"At my follow-up, may I ask the doctor for a medical certificate?"},
+{id:"md04",cat:"clinic",icon:"🩺",dir:"helper",yue:"我唔明醫生講咩，可唔可以幫我翻譯？",tl:"Hindi ko po naintindihan ang sinabi ng doktor. Maaari niyo po ba akong tulungang magsalin?",idn:"Saya tidak paham kata dokter. Bisakah Anda membantu menerjemahkannya?",en:"I do not understand what the doctor said. Could you please help translate?"},
+{id:"md05",cat:"clinic",icon:"⏳",dir:"both",yue:"診所要等一陣，我哋坐低慢慢等。",tl:"Kailangan pong maghintay sandali sa klinika; umupo po tayo at maghintay nang mahinahon.",idn:"Di klinik kita perlu menunggu sebentar; mari duduk dan menunggu dengan tenang.",en:"We need to wait a while at the clinic; let us sit down and wait calmly."},
+{id:"md06",cat:"clinic",icon:"📋",dir:"both",verify:true,yue:"記得帶身份證同覆診卡。",tl:"Huwag pong kalimutang dalhin ang ID at appointment card.",idn:"Jangan lupa membawa kartu identitas dan kartu janji kontrol.",en:"Remember to bring your ID card and appointment card."},
+{id:"pk01",cat:"pickup",icon:"🎒",dir:"employer",yue:"麻煩你下晝三點半去學校接小朋友。",tl:"Pakisundo ang bata sa paaralan mamayang alas-tres y medya ng hapon.",idn:"Tolong jemput anak di sekolah pukul setengah empat sore ini.",en:"Please pick up the child from school at half past three this afternoon."},
+{id:"pk02",cat:"pickup",icon:"👵",dir:"employer",yue:"麻煩你陪婆婆去公園散步，六點前返屋企。",tl:"Pakisamahan si Lola na mamasyal sa parke; umuwi kayo bago mag-alas-sais.",idn:"Tolong temani Nenek jalan-jalan di taman; pulanglah sebelum pukul enam.",en:"Please take Grandma for a walk in the park and come home before six."},
+{id:"pk03",cat:"pickup",icon:"🚌",dir:"helper",yue:"我趕唔切接小朋友，校巴遲咗，可唔可以等我一陣？",tl:"Hindi ko po masusundo ang bata sa oras; nahuli po ang school bus. Maaari niyo po ba akong hintayin sandali?",idn:"Saya tidak bisa menjemput anak tepat waktu; bus sekolah terlambat. Bisakah Anda menunggu saya sebentar?",en:"I cannot pick up the child on time because the school bus is late. Could you please wait for me?"},
+{id:"pk04",cat:"pickup",icon:"📍",dir:"helper",yue:"我喺學校門口等緊，小朋友仲未出嚟。",tl:"Naghihintay po ako sa gate ng paaralan; hindi pa po lumalabas ang bata.",idn:"Saya menunggu di gerbang sekolah; anaknya belum keluar.",en:"I am waiting at the school gate; the child has not come out yet."},
+{id:"pk05",cat:"pickup",icon:"🤝",dir:"both",yue:"拖住手慢慢行，唔好走散。",tl:"Maghawak-kamay po tayo at maglakad nang dahan-dahan; huwag po tayong magkahiwalay.",idn:"Mari bergandengan tangan dan berjalan perlahan; jangan sampai terpisah.",en:"Let us hold hands and walk slowly so we do not get separated."},
+{id:"pk06",cat:"pickup",icon:"📞",dir:"both",yue:"到咗就打電話話我知，唔該。",tl:"Pakitawagan po ako pagdating ninyo, salamat.",idn:"Tolong telepon saya saat Anda tiba, terima kasih.",en:"Please call me when you arrive, thank you."},
+{id:"fe01",cat:"festival",icon:"🧧",dir:"employer",verify:true,yue:"新年快樂！呢封利是多謝你一年嘅照顧。",tl:"Maligayang Bagong Taon! Ang angpao na ito ay pasasalamat sa pag-aalaga mo sa buong taon.",idn:"Selamat Tahun Baru! Angpao ini sebagai terima kasih atas perhatian Anda sepanjang tahun.",en:"Happy New Year! This red packet is to thank you for your care all year."},
+{id:"fe02",cat:"festival",icon:"🎄",dir:"employer",yue:"聖誕節你想放邊日假？我哋一齊安排。",tl:"Aling araw mo gustong magbakasyon sa Pasko? Ayusin natin ito nang magkasama.",idn:"Hari apa Anda ingin libur saat Natal? Mari kita atur bersama.",en:"Which day would you like off at Christmas? Let us arrange it together."},
+{id:"fe03",cat:"festival",icon:"🌙",dir:"helper",verify:true,yue:"我想喺開齋節同朋友食餐飯慶祝。",tl:"Gusto ko pong makisalo sa mga kaibigan para ipagdiwang ang Eid.",idn:"Saya ingin makan bersama teman untuk merayakan Idul Fitri.",en:"I would like to have a meal with friends to celebrate Eid."},
+{id:"fe04",cat:"festival",icon:"🎂",dir:"helper",yue:"今日係我生日，我想同屋企人視像慶祝。",tl:"Kaarawan ko po ngayon; gusto ko pong magdiwang kasama ang pamilya ko sa video call.",idn:"Hari ini ulang tahun saya; saya ingin merayakannya lewat panggilan video dengan keluarga.",en:"Today is my birthday; I would like to celebrate with my family on a video call."},
+{id:"fe05",cat:"festival",icon:"🎉",dir:"both",yue:"節日快樂！一齊食餐好嘅慶祝下。",tl:"Maligayang pista! Magkasalo po tayo sa masarap na pagkain para magdiwang.",idn:"Selamat hari raya! Mari makan enak bersama untuk merayakan.",en:"Happy festival! Let us share a good meal to celebrate."},
+{id:"fe06",cat:"festival",icon:"🌕",dir:"both",yue:"中秋節一齊賞月食月餅啦。",tl:"Sa Mid-Autumn Festival, magkasama po tayong manood ng buwan at kumain ng mooncake.",idn:"Saat Festival Pertengahan Musim Gugur, mari melihat bulan dan makan kue bulan bersama.",en:"At Mid-Autumn Festival, let us watch the moon and eat mooncakes together."},
+{id:"rp01",cat:"repair",icon:"🔧",dir:"employer",verify:true,yue:"聽日有維修師傅嚟整冷氣，麻煩你開門俾佢。",tl:"Bukas may technician na darating para ayusin ang aircon; pakibuksan ang pinto para sa kanya.",idn:"Besok ada teknisi datang memperbaiki AC; tolong bukakan pintu untuknya.",en:"A technician is coming tomorrow to fix the air conditioner; please open the door for them."},
+{id:"rp02",cat:"repair",icon:"🚿",dir:"employer",yue:"熱水爐唔好亂掂，等師傅嚟整。",tl:"Huwag mong galawin ang water heater; hintayin mo ang technician na mag-ayos nito.",idn:"Jangan mengutak-atik pemanas air; tunggu teknisi memperbaikinya.",en:"Please do not touch the water heater; wait for the technician to fix it."},
+{id:"rp03",cat:"repair",icon:"💧",dir:"helper",verify:true,yue:"洗手間水喉漏水，我已經關咗水掣。",tl:"May tagas po ang tubo sa banyo; isinara ko na po ang balbula ng tubig.",idn:"Pipa di kamar mandi bocor; saya sudah menutup katup airnya.",en:"The bathroom pipe is leaking; I have already turned off the water valve."},
+{id:"rp04",cat:"repair",icon:"💡",dir:"helper",yue:"廚房支燈唔著，可唔可以買支新燈膽？",tl:"Hindi po umiilaw ang ilaw sa kusina. Maaari po ba tayong bumili ng bagong bombilya?",idn:"Lampu dapur tidak menyala. Bisakah kita membeli bohlam baru?",en:"The kitchen light is not working. Could we buy a new bulb?"},
+{id:"rp05",cat:"repair",icon:"⚠️",dir:"both",yue:"小心啲，唔好掂濕咗嘅電掣。",tl:"Mag-ingat po; huwag pong hawakan ang basang switch ng kuryente.",idn:"Hati-hati; jangan menyentuh saklar listrik yang basah.",en:"Be careful; do not touch a wet electrical switch."},
+{id:"rp06",cat:"repair",icon:"🛠️",dir:"both",yue:"整好啦，唔該晒師傅，屋企舒服返晒。",tl:"Naayos na po; maraming salamat sa technician. Komportable na ulit ang bahay.",idn:"Sudah diperbaiki; terima kasih banyak kepada teknisi. Rumah kembali nyaman.",en:"It is fixed now; thank you to the technician. The home is comfortable again."}
+];
+
+var QUICK = [
+{id:"q-yes",icon:"✅",yue:"係呀",tl:"Oo po",idn:"Iya",en:"Yes"},
+{id:"q-no",icon:"🚫",yue:"唔係",tl:"Hindi po",idn:"Bukan",en:"No"},
+{id:"q-understand",icon:"💡",yue:"明白",tl:"Naiintindihan ko po",idn:"Saya paham",en:"I understand"},
+{id:"q-notunderstand",icon:"❓",yue:"唔明",tl:"Hindi ko po naiintindihan",idn:"Saya tidak paham",en:"I do not understand"},
+{id:"q-wait",icon:"⏳",yue:"等一陣",tl:"Sandali lang po",idn:"Tunggu sebentar",en:"Please wait a moment"},
+{id:"q-repeat",icon:"🔁",yue:"再講一次",tl:"Pakiulit po",idn:"Tolong ulangi",en:"Please say it again"},
+{id:"q-write",icon:"✍️",yue:"寫低俾我睇",tl:"Pakisulat po para makita ko",idn:"Tolong tuliskan agar saya bisa membacanya",en:"Please write it down for me"},
+{id:"q-slowly",icon:"🐢",yue:"慢慢講，唔該",tl:"Pakidahan-dahan po ang pagsasalita, salamat",idn:"Tolong bicara perlahan, terima kasih",en:"Please speak slowly, thank you"},
+{id:"q-thanks",icon:"🙏",yue:"多謝",tl:"Maraming salamat po",idn:"Terima kasih banyak",en:"Thank you very much"},
+{id:"q-sorry",icon:"🌸",yue:"唔好意思",tl:"Pasensya na po",idn:"Maaf",en:"Sorry / excuse me"}
 ];
 var I18N = {
 'zh-HK': {
@@ -459,6 +614,23 @@ var I18N = {
   officialTitle:'官方資訊（以官方公布為準）',
   officialNote:'權益、合約、假期等問題，請以勞工處官方資料為準，本程式唔提供法律意見。',
   aboutOpen:'開源', aboutOpenBody:'MIT 開源，免費，任何人都可以用。', versionLabel:'版本',
+  cat_clinic:'覆診就醫', cat_pickup:'接送家人', cat_festival:'節日假期', cat_repair:'家居維修',
+  quickTitle:'⚡ 快速回應', speakSlow:'慢慢讀', faceMode:'面對面', faceSwap:'上下互換', faceExit:'退出面對面',
+  faceHint:'上半俾對方睇（倒轉咗），下半俾自己睇', verifyBadge:'待母語核實',
+  addStrip:'加入組句', stripTitle:'🧩 組句條', stripEmpty:'未揀卡。開一張卡，撳「加入組句」，就可以順序讀出幾句。',
+  stripLang:'朗讀語言', stripSpeak:'順序讀出', stripStop:'停', stripClear:'清除', stripSave:'儲存組合',
+  stripAdded:'已加入組句條', stripFull:'組句條最多 8 張', stripRemoved:'已移除',
+  comboName:'組合 {n}', comboLoad:'載入', comboDel:'刪除組合', comboSaved:'已儲存組合', comboLoaded:'已載入組合',
+  confirmDelCombo:'真係刪除呢個組合？', stripNeedCards:'先加入最少一張卡',
+  verifyTitle:'譯文核實',
+  verifyBody:'譯文由製作方認真核對，但未經 Tagalog／Bahasa 母語者全面核實。標有「待母語核實」嘅圖卡，係我哋自己都唔完全肯定嘅譯法，請特別留意。',
+  handbookNote:'想學多啲廣東話，可以睇勞工處官方手冊（撳先開，內容以官方為準）：',
+  handbookLink:'勞工處《外籍家庭傭工廣東話手冊》',
+  reportTitle:'回報錯譯／建議更好講法',
+  reportNote:'只存喺呢部裝置，唔上傳、唔收集對話。你可以匯出 JSON，自己決定點分享（例如貼去 GitHub Issues）。',
+  reportCard:'邊張卡', reportText:'你嘅建議講法', reportSave:'儲存回報', reportExport:'匯出回報 JSON',
+  reportEmpty:'未有回報記錄。', reportSaved:'已儲存回報（只存裝置）', reportNeedText:'請寫低你嘅建議先',
+  reportDel:'刪除回報', confirmDelReport:'真係刪除呢條回報？', reportThis:'回報譯文', reportExported:'已匯出回報檔',
   updateTitle:'有新版本', updateNow:'而家更新', updateLater:'稍後 7 日', updateSkip:'跳過呢版'
 },
 'zh-CN': {
@@ -500,6 +672,23 @@ var I18N = {
   officialTitle:'官方资讯（以官方公布为准）',
   officialNote:'权益、合约、假期等问题，请以劳工处官方资料为准，本程式不提供法律意见。',
   aboutOpen:'开源', aboutOpenBody:'MIT 开源，免费，任何人都可以用。', versionLabel:'版本',
+  cat_clinic:'覆诊就医', cat_pickup:'接送家人', cat_festival:'节日假期', cat_repair:'家居维修',
+  quickTitle:'⚡ 快速回应', speakSlow:'慢慢读', faceMode:'面对面', faceSwap:'上下互换', faceExit:'退出面对面',
+  faceHint:'上半给对方看（倒转了），下半给自己看', verifyBadge:'待母语核实',
+  addStrip:'加入组句', stripTitle:'🧩 组句条', stripEmpty:'未选卡。开一张卡，点「加入组句」，就可以顺序读出几句。',
+  stripLang:'朗读语言', stripSpeak:'顺序读出', stripStop:'停', stripClear:'清除', stripSave:'储存组合',
+  stripAdded:'已加入组句条', stripFull:'组句条最多 8 张', stripRemoved:'已移除',
+  comboName:'组合 {n}', comboLoad:'载入', comboDel:'删除组合', comboSaved:'已储存组合', comboLoaded:'已载入组合',
+  confirmDelCombo:'真的删除这个组合？', stripNeedCards:'先加入最少一张卡',
+  verifyTitle:'译文核实',
+  verifyBody:'译文由制作方认真核对，但未经 Tagalog／Bahasa 母语者全面核实。标有「待母语核实」的图卡，是我们自己都不完全肯定的译法，请特别留意。',
+  handbookNote:'想学多点广东话，可以看劳工处官方手册（点才开，内容以官方为准）：',
+  handbookLink:'劳工处《外籍家庭佣工广东话手册》',
+  reportTitle:'回报错译／建议更好讲法',
+  reportNote:'只存在这部装置，不上传、不收集对话。你可以汇出 JSON，自己决定怎样分享（例如贴去 GitHub Issues）。',
+  reportCard:'哪张卡', reportText:'你的建议讲法', reportSave:'储存回报', reportExport:'汇出回报 JSON',
+  reportEmpty:'未有回报记录。', reportSaved:'已储存回报（只存装置）', reportNeedText:'请先写下你的建议',
+  reportDel:'删除回报', confirmDelReport:'真的删除这条回报？', reportThis:'回报译文', reportExported:'已汇出回报档',
   updateTitle:'有新版本', updateNow:'现在更新', updateLater:'稍后 7 日', updateSkip:'跳过这版'
 },
 'en': {
@@ -541,6 +730,23 @@ var I18N = {
   officialTitle:'Official information (official sources prevail)',
   officialNote:'For rights, contracts and holidays, rely on the Labour Department. This app gives no legal advice.',
   aboutOpen:'Open source', aboutOpenBody:'MIT open source, free for anyone to use.', versionLabel:'Version',
+  cat_clinic:'Clinic visits', cat_pickup:'Pick-up & walks', cat_festival:'Festivals & holidays', cat_repair:'Home repairs',
+  quickTitle:'⚡ Quick replies', speakSlow:'Slow', faceMode:'Face to face', faceSwap:'Swap top/bottom', faceExit:'Exit face-to-face',
+  faceHint:'Top half is for the other person (upside down); bottom half is for you', verifyBadge:'Native-speaker check pending',
+  addStrip:'Add to sentence', stripTitle:'🧩 Sentence strip', stripEmpty:'No cards yet. Open a card and tap Add to sentence to read several phrases in order.',
+  stripLang:'Reading language', stripSpeak:'Read in order', stripStop:'Stop', stripClear:'Clear', stripSave:'Save combo',
+  stripAdded:'Added to sentence strip', stripFull:'Sentence strip holds up to 8 cards', stripRemoved:'Removed',
+  comboName:'Combo {n}', comboLoad:'Load', comboDel:'Delete combo', comboSaved:'Combo saved', comboLoaded:'Combo loaded',
+  confirmDelCombo:'Delete this combo?', stripNeedCards:'Add at least one card first',
+  verifyTitle:'Translation checking',
+  verifyBody:'Translations were checked carefully by the makers, but have not yet been fully verified by native Tagalog / Bahasa speakers. Cards marked “Native-speaker check pending” are wordings we are not fully sure about — please take extra care with them.',
+  handbookNote:'To learn more Cantonese, see the Labour Department handbook (opens only when tapped; official content prevails):',
+  handbookLink:'Labour Department — Cantonese handbook for FDHs',
+  reportTitle:'Report a translation / suggest better wording',
+  reportNote:'Stored only on this device — never uploaded, no conversations collected. You can export JSON and choose how to share it (for example via GitHub Issues).',
+  reportCard:'Which card', reportText:'Your suggested wording', reportSave:'Save report', reportExport:'Export reports JSON',
+  reportEmpty:'No reports yet.', reportSaved:'Report saved (device only)', reportNeedText:'Please write your suggestion first',
+  reportDel:'Delete report', confirmDelReport:'Delete this report?', reportThis:'Report translation', reportExported:'Reports exported',
   updateTitle:'New version available', updateNow:'Update now', updateLater:'Remind in 7 days', updateSkip:'Skip this version'
 }
 };
@@ -582,11 +788,41 @@ function sanitizeCustom(c, makeId){
     en: String(c.en || '').trim().slice(0, 160)
   };
 }
+
+var STRIP_MAX = 8;
+function stripAdd(strip, id){
+  strip = Array.isArray(strip) ? strip.slice() : [];
+  if (!id || strip.length >= STRIP_MAX) return strip;
+  strip.push(id); return strip;
+}
+function stripRemove(strip, idx){
+  strip = Array.isArray(strip) ? strip.slice() : [];
+  if (idx >= 0 && idx < strip.length) strip.splice(idx, 1);
+  return strip;
+}
+function sanitizeCombo(c, makeId){
+  var ids = (c && Array.isArray(c.cardIds) ? c.cardIds : [])
+    .filter(function(x){ return typeof x === 'string' && x; }).slice(0, STRIP_MAX);
+  return { id: (c && c.id && String(c.id).indexOf('combo-') === 0) ? String(c.id) : makeId(),
+    name: String((c && c.name) || '').trim().slice(0, 40), cardIds: ids };
+}
+function sanitizeReport(r, makeId){
+  return { id: (r && r.id && String(r.id).indexOf('report-') === 0) ? String(r.id) : makeId(),
+    cardId: String((r && r.cardId) || '').slice(0, 60),
+    cardYue: String((r && r.cardYue) || '').slice(0, 120),
+    suggestion: String((r && r.suggestion) || '').trim().slice(0, 500),
+    createdAt: String((r && r.createdAt) || '') };
+}
+function buildReportsExport(reports){
+  return JSON.stringify({ app: 'homehelper-talk-cards-hk-reports', version: APP_VERSION,
+    exportedAt: new Date().toISOString(), reports: reports || [] }, null, 2);
+}
 function buildExport(state){
   return JSON.stringify({
     app: 'homehelper-talk-cards-hk', version: APP_VERSION,
     exportedAt: new Date().toISOString(),
     customCards: state.customCards || [], favs: state.favs || [],
+    combos: state.combos || [], reports: state.reports || [],
     settings: { showLang: state.settings.showLang, bigFont: !!state.settings.bigFont,
       contrast: !!state.settings.contrast, reduceMotion: !!state.settings.reduceMotion,
       rate: state.settings.rate }
@@ -599,7 +835,14 @@ function parseImport(text, makeId){
     .map(function(c){ return sanitizeCustom(c, makeId); })
     .filter(function(c){ return !validateCustomCard(c); });
   var favs = (Array.isArray(data.favs) ? data.favs : []).filter(function(x){ return typeof x === 'string'; });
-  return { customCards: cards, favs: favs, settings: (data.settings && typeof data.settings === 'object') ? data.settings : {} };
+  var combos = (Array.isArray(data.combos) ? data.combos : [])
+    .map(function(c){ return sanitizeCombo(c, makeId); })
+    .filter(function(c){ return c.cardIds.length > 0; });
+  var reports = (Array.isArray(data.reports) ? data.reports : [])
+    .map(function(r){ return sanitizeReport(r, makeId); })
+    .filter(function(r){ return r.suggestion; });
+  return { customCards: cards, favs: favs, combos: combos, reports: reports,
+    settings: (data.settings && typeof data.settings === 'object') ? data.settings : {} };
 }
 function compareVersion(a, b){
   var pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
@@ -608,7 +851,9 @@ function compareVersion(a, b){
 }
 function shouldCheckUpdate(lastCheck, now){ return !lastCheck || (now - lastCheck) >= 24*60*60*1000; }
 if (typeof module !== 'undefined' && module.exports){
-  module.exports = { APP_VERSION: APP_VERSION, CATS: CATS, CARDS: CARDS, I18N: I18N,
+  module.exports = { APP_VERSION: APP_VERSION, CATS: CATS, CARDS: CARDS, QUICK: QUICK, I18N: I18N,
+    STRIP_MAX: STRIP_MAX, stripAdd: stripAdd, stripRemove: stripRemove,
+    sanitizeCombo: sanitizeCombo, sanitizeReport: sanitizeReport, buildReportsExport: buildReportsExport,
     OFFICIAL_LINKS: OFFICIAL_LINKS, filterCards: filterCards, validateCustomCard: validateCustomCard,
     sanitizeCustom: sanitizeCustom, buildExport: buildExport, parseImport: parseImport,
     compareVersion: compareVersion, shouldCheckUpdate: shouldCheckUpdate };
@@ -627,6 +872,9 @@ var state = {
   favs: load('favs', []), recent: load('recent', []),
   customCards: load('customCards', []),
   settings: Object.assign({showLang:'both', bigFont:false, contrast:false, reduceMotion:false, rate:1}, load('settings', {})),
+  strip: load('strip', []), combos: load('combos', []), reports: load('reports', []),
+  stripLang: load('stripLang', 'yue'),
+  face: { on:false, lang:'tl', swapped:false }, isQuick: false, speakingStrip: false,
   editingId: null, currentCard: null
 };
 function t(key){ return (I18N[state.lang] && I18N[state.lang][key]) || I18N['zh-HK'][key] || key; }
@@ -638,23 +886,25 @@ function toast(msg){ var el = $('toast'); el.textContent = msg; el.hidden = fals
   clearTimeout(toast._t); toast._t = setTimeout(function(){ el.hidden = true; }, 2600); }
 
 /* ---------- speech ---------- */
-var SPEECH_LANG = { yue:'zh-HK', tl:'fil-PH', idn:'id-ID' };
-function speak(text, kind){
-  if (!text) { toast(t('noText')); return; }
-  if (!('speechSynthesis' in window)) { toast(t('noSpeech')); return; }
+var SPEECH_LANG = { yue:'zh-HK', tl:'fil-PH', idn:'id-ID', en:'en-US' };
+var LANG_NAME = { yue:'廣東話', tl:'Tagalog', idn:'Bahasa', en:'English' };
+function speak(text, kind, rateOverride, onend){
+  if (!text) { toast(t('noText')); if (onend) onend(); return; }
+  if (!('speechSynthesis' in window)) { toast(t('noSpeech')); if (onend) onend(); return; }
   try{
-    speechSynthesis.cancel();
+    if (!onend) speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = SPEECH_LANG[kind] || 'zh-HK';
-    u.rate = state.settings.rate || 1;
+    u.rate = rateOverride || state.settings.rate || 1;
+    if (onend){ u.onend = onend; u.onerror = onend; }
     var voices = speechSynthesis.getVoices() || [];
     var want = u.lang.toLowerCase(), base = want.split('-')[0];
     var v = voices.filter(function(x){ return x.lang && x.lang.toLowerCase() === want; })[0]
       || voices.filter(function(x){ return x.lang && x.lang.toLowerCase().indexOf(base) === 0; })[0]
       || (kind === 'tl' ? voices.filter(function(x){ return x.lang && x.lang.toLowerCase().indexOf('tl') === 0; })[0] : null);
-    if (v) u.voice = v; else if (kind !== 'yue') toast(t('voiceMissing'));
+    if (v) u.voice = v; else if (kind !== 'yue' && kind !== 'en' && !onend) toast(t('voiceMissing'));
     speechSynthesis.speak(u);
-  }catch(e){ toast(t('noSpeech')); }
+  }catch(e){ toast(t('noSpeech')); if (onend) onend(); }
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
@@ -668,7 +918,8 @@ function cardHTML(c){
   return '<button type="button" class="card" data-card="' + esc(c.id) + '" aria-label="' + esc(c.yue) + '">'
     + (fav ? '<span class="favmark" aria-hidden="true">★</span>' : '')
     + '<span class="icon" aria-hidden="true">' + esc(c.icon) + '</span>'
-    + '<span class="yue" lang="zh-Hant-HK">' + esc(c.yue) + '</span>' + lines + '</button>';
+    + '<span class="yue" lang="zh-Hant-HK">' + esc(c.yue) + '</span>' + lines
+    + (c.verify ? '<span class="verify-badge">⚠ ' + esc(t('verifyBadge')) + '</span>' : '') + '</button>';
 }
 function renderGrid(el, cards){ el.innerHTML = cards.map(cardHTML).join(''); }
 function renderCards(){
@@ -682,6 +933,61 @@ function renderFavRecent(){
   renderGrid($('favGrid'), favCards); $('favEmpty').hidden = favCards.length > 0;
   var recCards = state.recent.map(findCard).filter(Boolean);
   renderGrid($('recentGrid'), recCards); $('recentEmpty').hidden = recCards.length > 0;
+}
+
+function renderQuick(){
+  $('quickScroll').innerHTML = QUICK.map(function(q){
+    return '<button type="button" data-quick="' + q.id + '" aria-label="' + esc(q.yue) + '">'
+      + esc(q.icon) + ' ' + esc(q.yue) + '</button>';
+  }).join('');
+}
+function stripCards(){ return state.strip.map(findCard).filter(Boolean); }
+function renderStrip(){
+  var show = state.mode === 'advanced';
+  $('stripBar').hidden = !show;
+  if (!show) return;
+  var cards = stripCards();
+  $('stripItems').innerHTML = cards.map(function(c, i){
+    return '<span class="stripitem"><span class="stxt">' + (i + 1) + '. ' + esc(c.icon) + ' ' + esc(c.yue) + '</span>'
+      + '<button type="button" data-strip-remove="' + i + '" aria-label="' + esc(t('stripRemoved')) + ': ' + esc(c.yue) + '">✕</button></span>';
+  }).join('');
+  $('stripEmpty').hidden = cards.length > 0;
+  $('stripLangSel').value = state.stripLang;
+  $('stripStopBtn').hidden = !state.speakingStrip;
+  $('comboList').innerHTML = state.combos.map(function(cb, i){
+    var names = cb.cardIds.map(function(id){ var c = findCard(id); return c ? c.yue : id; }).join(' ＋ ');
+    return '<div class="comboitem"><div class="grow"><strong>' + esc(cb.name || t('comboName').replace('{n}', i + 1)) + '</strong>'
+      + '<br><span class="note">' + esc(names) + '</span></div>'
+      + '<button type="button" class="btn" data-combo-load="' + esc(cb.id) + '">' + esc(t('comboLoad')) + '</button>'
+      + '<button type="button" class="btn danger" data-combo-del="' + esc(cb.id) + '">' + esc(t('comboDel')) + '</button></div>';
+  }).join('');
+}
+function renderReports(){
+  var sel = $('reportCardSel');
+  var prev = sel.value;
+  sel.innerHTML = allCards().map(function(c){
+    return '<option value="' + esc(c.id) + '">' + esc(c.icon) + ' ' + esc(c.yue) + '</option>';
+  }).join('');
+  if (prev) sel.value = prev;
+  $('reportList').innerHTML = state.reports.map(function(r){
+    return '<div class="customitem"><div class="grow"><strong>' + esc(r.cardYue || r.cardId) + '</strong>'
+      + '<br><span class="note">' + esc(r.suggestion) + '</span></div>'
+      + '<button type="button" class="btn danger" data-report-del="' + esc(r.id) + '">' + esc(t('reportDel')) + '</button></div>';
+  }).join('');
+  $('reportEmpty').hidden = state.reports.length > 0;
+}
+function speakStrip(){
+  var cards = stripCards();
+  if (!cards.length){ toast(t('stripNeedCards')); return; }
+  if (!('speechSynthesis' in window)){ toast(t('noSpeech')); return; }
+  speechSynthesis.cancel();
+  state.speakingStrip = true; renderStrip();
+  var kind = state.stripLang, i = 0;
+  (function next(){
+    if (!state.speakingStrip || i >= cards.length){ state.speakingStrip = false; renderStrip(); return; }
+    var c = cards[i++];
+    speak(c[kind] || c.yue, c[kind] ? kind : 'yue', null, next);
+  })();
 }
 function renderDirBar(){
   var dirs = [['all','dirAll'],['employer','dirEmployer'],['helper','dirHelper']];
@@ -752,8 +1058,9 @@ function applySettings(){
   save('settings', state.settings); save('mode', state.mode); save('lang', state.lang);
 }
 function renderAll(){
-  applyI18n(); applySettings(); renderDirBar(); renderChips(); renderEmergency();
+  applyI18n(); applySettings(); renderDirBar(); renderChips(); renderEmergency(); renderQuick();
   renderCards(); renderFavRecent(); renderCustomList(); renderOfficial(); renderNav();
+  renderStrip(); renderReports();
 }
 function showView(view){
   state.view = view;
@@ -766,9 +1073,21 @@ function showView(view){
 var lastFocus = null;
 function openCard(id){
   var c = findCard(id); if (!c) return;
+  state.isQuick = false;
   state.currentCard = c;
   state.recent = [id].concat(state.recent.filter(function(x){ return x !== id; })).slice(0, 12);
   save('recent', state.recent);
+  showOverlayCard(c);
+  renderFavRecent();
+}
+function openQuick(id){
+  var q = QUICK.filter(function(x){ return x.id === id; })[0]; if (!q) return;
+  state.isQuick = true;
+  state.currentCard = q;
+  showOverlayCard(q);
+}
+function showOverlayCard(c){
+  exitFace();
   $('showIcon').textContent = c.icon;
   $('showYue').textContent = c.yue;
   $('showTl').textContent = c.tl || '—';
@@ -776,11 +1095,49 @@ function openCard(id){
   var show = state.settings.showLang;
   $('showTlLine').hidden = show === 'idn';
   $('showIdnLine').hidden = show === 'tl';
+  $('showVerify').innerHTML = c.verify
+    ? '<span class="verify-badge">⚠ ' + esc(t('verifyBadge')) + '</span>' : '';
+  $('showFavBtn').hidden = state.isQuick;
+  $('showStripBtn').hidden = state.isQuick || state.mode !== 'advanced';
+  $('showReportBtn').hidden = state.isQuick;
   updateFavBtn();
   lastFocus = document.activeElement;
   $('showOverlay').hidden = false;
   $('showCloseBtn').focus();
-  renderFavRecent();
+}
+function renderFace(){
+  var c = state.currentCard; if (!c) return;
+  var other = state.face.lang; /* 'tl' or 'idn' */
+  var topKind = state.face.swapped ? 'yue' : other;
+  var botKind = state.face.swapped ? other : 'yue';
+  $('faceTopIcon').textContent = c.icon;
+  $('faceBottomIcon').textContent = c.icon;
+  $('faceTopLang').textContent = LANG_NAME[topKind];
+  $('faceBottomLang').textContent = LANG_NAME[botKind];
+  $('faceTopTxt').textContent = c[topKind] || '—';
+  $('faceBottomTxt').textContent = c[botKind] || '—';
+  $('faceTopTxt').lang = SPEECH_LANG[topKind];
+  $('faceBottomTxt').lang = SPEECH_LANG[botKind];
+  $('faceTopSpeak').setAttribute('aria-label', t('speak') + '：' + LANG_NAME[topKind]);
+  $('faceBottomSpeak').setAttribute('aria-label', t('speak') + '：' + LANG_NAME[botKind]);
+  $('faceLangTl').setAttribute('aria-pressed', String(other === 'tl'));
+  $('faceLangIdn').setAttribute('aria-pressed', String(other === 'idn'));
+  $('faceWrap').setAttribute('aria-label', t('faceMode') + '：' + t('faceHint'));
+}
+function enterFace(){
+  if (!state.currentCard) return;
+  state.face.lang = state.settings.showLang === 'idn' ? 'idn' : 'tl';
+  state.face.swapped = false;
+  state.face.on = true;
+  $('showNormal').hidden = true;
+  $('faceWrap').hidden = false;
+  renderFace();
+  $('faceExitBtn').focus();
+}
+function exitFace(){
+  state.face.on = false;
+  $('faceWrap').hidden = true;
+  $('showNormal').hidden = false;
 }
 function updateFavBtn(){
   var c = state.currentCard; if (!c) return;
@@ -788,6 +1145,7 @@ function updateFavBtn(){
   $('showFavBtn').innerHTML = (fav ? '★ ' : '☆ ') + esc(t(fav ? 'removeFav' : 'addFav'));
 }
 function closeCard(){
+  exitFace();
   $('showOverlay').hidden = true;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -797,6 +1155,32 @@ function closeCard(){
 document.addEventListener('click', function(e){
   var cardBtn = e.target.closest('[data-card]');
   if (cardBtn){ openCard(cardBtn.getAttribute('data-card')); return; }
+  var quickBtn = e.target.closest('[data-quick]');
+  if (quickBtn){ openQuick(quickBtn.getAttribute('data-quick')); return; }
+  var stripRm = e.target.closest('[data-strip-remove]');
+  if (stripRm){
+    state.strip = stripRemove(state.strip, Number(stripRm.getAttribute('data-strip-remove')));
+    save('strip', state.strip); renderStrip(); toast(t('stripRemoved')); return;
+  }
+  var comboLoad = e.target.closest('[data-combo-load]');
+  if (comboLoad){
+    var cb = state.combos.filter(function(x){ return x.id === comboLoad.getAttribute('data-combo-load'); })[0];
+    if (cb){ state.strip = cb.cardIds.filter(function(id){ return !!findCard(id); }).slice(0, STRIP_MAX);
+      save('strip', state.strip); renderStrip(); toast(t('comboLoaded')); }
+    return;
+  }
+  var comboDel = e.target.closest('[data-combo-del]');
+  if (comboDel){
+    if (!confirm(t('confirmDelCombo'))) return;
+    state.combos = state.combos.filter(function(x){ return x.id !== comboDel.getAttribute('data-combo-del'); });
+    save('combos', state.combos); renderStrip(); toast(t('deleted')); return;
+  }
+  var reportDel = e.target.closest('[data-report-del]');
+  if (reportDel){
+    if (!confirm(t('confirmDelReport'))) return;
+    state.reports = state.reports.filter(function(x){ return x.id !== reportDel.getAttribute('data-report-del'); });
+    save('reports', state.reports); renderReports(); toast(t('deleted')); return;
+  }
   var langBtn = e.target.closest('[data-lang]');
   if (langBtn){ state.lang = langBtn.getAttribute('data-lang'); renderAll(); return; }
   var modeBtn = e.target.closest('[data-mode]');
@@ -815,6 +1199,11 @@ document.addEventListener('click', function(e){
   if (speakBtn && state.currentCard){
     var kind = speakBtn.getAttribute('data-speak');
     speak(state.currentCard[kind], kind); return;
+  }
+  var slowBtn = e.target.closest('[data-speak-slow]');
+  if (slowBtn && state.currentCard){
+    var skind = slowBtn.getAttribute('data-speak-slow');
+    speak(state.currentCard[skind], skind, 0.6); return;
   }
   var editBtn = e.target.closest('[data-edit]');
   if (editBtn){
@@ -844,8 +1233,72 @@ $('showFavBtn').addEventListener('click', function(){
   else state.favs.push(c.id);
   save('favs', state.favs); updateFavBtn(); renderCards(); renderFavRecent();
 });
+$('showFaceBtn').addEventListener('click', enterFace);
+$('faceExitBtn').addEventListener('click', function(){ exitFace(); $('showFaceBtn').focus(); });
+$('faceSwapBtn').addEventListener('click', function(){ state.face.swapped = !state.face.swapped; renderFace(); });
+$('faceLangTl').addEventListener('click', function(){ state.face.lang = 'tl'; renderFace(); });
+$('faceLangIdn').addEventListener('click', function(){ state.face.lang = 'idn'; renderFace(); });
+$('faceTopSpeak').addEventListener('click', function(){
+  var kind = state.face.swapped ? 'yue' : state.face.lang;
+  if (state.currentCard) speak(state.currentCard[kind], kind);
+});
+$('faceBottomSpeak').addEventListener('click', function(){
+  var kind = state.face.swapped ? state.face.lang : 'yue';
+  if (state.currentCard) speak(state.currentCard[kind], kind);
+});
+$('showStripBtn').addEventListener('click', function(){
+  var c = state.currentCard; if (!c || state.isQuick) return;
+  if (state.strip.length >= STRIP_MAX){ toast(t('stripFull')); return; }
+  state.strip = stripAdd(state.strip, c.id);
+  save('strip', state.strip); renderStrip(); toast(t('stripAdded'));
+});
+$('showReportBtn').addEventListener('click', function(){
+  var c = state.currentCard; if (!c) return;
+  closeCard(); showView('about');
+  renderReports(); $('reportCardSel').value = c.id; $('reportText').focus();
+});
+$('stripLangSel').addEventListener('change', function(e){
+  state.stripLang = e.target.value; save('stripLang', state.stripLang);
+});
+$('stripSpeakBtn').addEventListener('click', speakStrip);
+$('stripStopBtn').addEventListener('click', function(){
+  state.speakingStrip = false;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  renderStrip();
+});
+$('stripClearBtn').addEventListener('click', function(){
+  state.strip = []; save('strip', state.strip); renderStrip();
+});
+$('stripSaveBtn').addEventListener('click', function(){
+  if (!state.strip.length){ toast(t('stripNeedCards')); return; }
+  var cb = sanitizeCombo({ name: t('comboName').replace('{n}', state.combos.length + 1),
+    cardIds: state.strip.slice() }, function(){ return 'combo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); });
+  state.combos.push(cb); save('combos', state.combos); renderStrip(); toast(t('comboSaved'));
+});
+$('reportSaveBtn').addEventListener('click', function(){
+  var text = $('reportText').value.trim();
+  if (!text){ toast(t('reportNeedText')); return; }
+  var c = findCard($('reportCardSel').value);
+  var r = sanitizeReport({ cardId: c ? c.id : '', cardYue: c ? c.yue : '',
+    suggestion: text, createdAt: new Date().toISOString() },
+    function(){ return 'report-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); });
+  state.reports.push(r); save('reports', state.reports);
+  $('reportText').value = ''; renderReports(); toast(t('reportSaved'));
+});
+$('reportExportBtn').addEventListener('click', function(){
+  var blob = new Blob([buildReportsExport(state.reports)], {type: 'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'homehelper-translation-reports.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast(t('reportExported'));
+});
 document.addEventListener('keydown', function(e){
-  if (e.key === 'Escape' && !$('showOverlay').hidden) closeCard();
+  if (e.key === 'Escape' && !$('showOverlay').hidden){
+    if (state.face.on){ exitFace(); $('showFaceBtn').focus(); }
+    else closeCard();
+  }
 });
 function makeId(){ return 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); }
 $('customForm').addEventListener('submit', function(e){
@@ -883,6 +1336,11 @@ $('importFile').addEventListener('change', function(e){
       state.customCards.forEach(function(c){ existing[c.id] = true; });
       data.customCards.forEach(function(c){ if (!existing[c.id]) state.customCards.push(c); });
       data.favs.forEach(function(id){ if (state.favs.indexOf(id) === -1) state.favs.push(id); });
+      (data.combos || []).forEach(function(cb){
+        if (!state.combos.some(function(x){ return x.id === cb.id; })) state.combos.push(cb); });
+      (data.reports || []).forEach(function(r){
+        if (!state.reports.some(function(x){ return x.id === r.id; })) state.reports.push(r); });
+      save('combos', state.combos); save('reports', state.reports);
       if (data.settings && data.settings.showLang) state.settings = Object.assign(state.settings, data.settings);
       save('customCards', state.customCards); save('favs', state.favs);
       renderAll(); toast(t('imported').replace('{n}', data.customCards.length));
@@ -927,7 +1385,18 @@ function checkUpdate(){
 function runAutotest(){
   var results = [];
   function ok(cond, name){ results.push((cond ? 'PASS' : 'FAIL') + ' ' + name); }
-  ok(CARDS.length >= 64, 'cards>=64 got ' + CARDS.length);
+  ok(CARDS.length >= 96, 'cards>=96 got ' + CARDS.length);
+  ok(['clinic','pickup','festival','repair'].every(function(cat){
+    return CARDS.filter(function(c){ return c.cat === cat; }).length >= 6; }), 'scene packs >=6 each');
+  ok(QUICK.length >= 8 && QUICK.every(function(q){ return q.yue && q.tl && q.idn && q.en; }), 'quick replies >=8 four-lang');
+  ok(document.querySelectorAll('#quickScroll [data-quick]').length >= 8, 'quick row rendered');
+  ok(stripAdd(['a'], 'b').join(',') === 'a,b' && stripRemove(['a','b'], 0).join(',') === 'b', 'strip logic');
+  openQuick('q-thanks');
+  ok(!$('showOverlay').hidden && $('showYue').textContent === '多謝', 'quick overlay opens');
+  enterFace();
+  ok(state.face.on && !$('faceWrap').hidden && $('faceTopTxt').textContent.length > 0
+    && $('faceBottomTxt').textContent === '多謝', 'face mode top/bottom');
+  exitFace(); closeCard();
   ok(CARDS.every(function(c){ return c.yue && c.tl && c.idn && c.en && c.icon; }), 'all cards 4-lang complete');
   ok(['emg-999','emg-sick','emg-rest'].every(function(id){ return !!findCard(id); }), 'emergency quick cards exist');
   ok(filterCards(allCards(), {dir:'helper'}).length >= 20, 'helper-direction cards>=20');

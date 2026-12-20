@@ -17,7 +17,8 @@ function ok(cond, name) { if (cond) { pass++; console.log('  ok - ' + name); } e
 function eq(a, b, name) { ok(JSON.stringify(a) === JSON.stringify(b), name + ' (got ' + JSON.stringify(a) + ')'); }
 
 console.log('== content completeness ==');
-ok(A.CARDS.length >= 64, 'at least 64 cards, got ' + A.CARDS.length);
+ok(A.CARDS.length >= 96, 'at least 96 cards, got ' + A.CARDS.length);
+eq(A.APP_VERSION, '1.1.0', 'version 1.1.0');
 const ids = new Set();
 for (const c of A.CARDS) {
   ok(!ids.has(c.id), 'unique id ' + c.id); ids.add(c.id);
@@ -28,11 +29,33 @@ const cats = {};
 for (const c of A.CARDS) cats[c.cat] = (cats[c.cat] || 0) + 1;
 for (const cat of ['daily','food','cleaning','care','health','rest','polite','emergency'])
   ok((cats[cat] || 0) >= 8, 'category ' + cat + ' >=8 cards, got ' + (cats[cat] || 0));
+for (const cat of ['clinic','pickup','festival','repair']) {
+  ok((cats[cat] || 0) >= 6, 'scene pack ' + cat + ' >=6 cards, got ' + (cats[cat] || 0));
+  const sc = A.CARDS.filter(c => c.cat === cat);
+  ok(sc.filter(c => c.dir === 'helper').length * 3 >= sc.length, 'scene ' + cat + ' helper >=1/3');
+  ok(sc.some(c => c.dir === 'employer') && sc.some(c => c.dir === 'both'), 'scene ' + cat + ' direction balance');
+}
+ok(A.CATS.length === 14, '14 category chips (all+8+4 scenes+custom), got ' + A.CATS.length);
+const dirCount = d => A.CARDS.filter(c => c.dir === d).length;
+ok(dirCount('helper') >= 30, 'helper-direction total >=30, got ' + dirCount('helper'));
+ok(dirCount('helper') + dirCount('both') > dirCount('employer'), 'helper+both outweigh employer-only');
+ok(A.CARDS.filter(c => c.verify).length >= 1, 'uncertain translations marked verify');
+ok(A.CARDS.every(c => !c.verify || c.verify === true), 'verify flag boolean');
 ok(A.CARDS.filter(c => c.dir === 'helper' || c.dir === 'both').length >= 30, 'helper can say >=30 cards');
 ok(A.CARDS.filter(c => c.dir === 'helper').length >= 18, 'helper-direction cards >=18');
 for (const id of ['emg-999','emg-sick','emg-rest']) ok(ids.has(id), 'emergency quick card ' + id);
 const banned = /糧單|考勤|監控|扣分|罰錢|payroll|attendance/i;
 ok(!A.CARDS.some(c => banned.test(c.yue + c.en)), 'no payroll/attendance/monitoring wording');
+
+console.log('== quick replies ==');
+ok(A.QUICK.length >= 8, 'at least 8 quick replies, got ' + A.QUICK.length);
+const qids = new Set();
+for (const q of A.QUICK) {
+  ok(!qids.has(q.id) && !ids.has(q.id), 'quick unique id ' + q.id); qids.add(q.id);
+  ok(q.yue && q.tl && q.idn && q.en && q.icon, 'quick ' + q.id + ' four languages + icon complete');
+}
+for (const id of ['q-yes','q-no','q-understand','q-notunderstand','q-wait','q-repeat','q-write','q-slowly','q-thanks','q-sorry'])
+  ok(qids.has(id), 'quick reply present ' + id);
 
 console.log('== i18n completeness ==');
 const langs = Object.keys(A.I18N);
@@ -73,6 +96,30 @@ ok(threw, 'import rejects foreign file');
 threw = false; try { A.parseImport('not json', makeId); } catch (e) { threw = true; }
 ok(threw, 'import rejects invalid json');
 
+console.log('== sentence strip / combos / reports ==');
+eq(A.stripAdd(['a'], 'b'), ['a','b'], 'stripAdd appends in order');
+eq(A.stripAdd([], ''), [], 'stripAdd ignores empty id');
+const full = Array.from({length: A.STRIP_MAX}, (_, i) => 'c' + i);
+eq(A.stripAdd(full, 'x').length, A.STRIP_MAX, 'stripAdd caps at STRIP_MAX');
+eq(A.stripRemove(['a','b','c'], 1), ['a','c'], 'stripRemove middle keeps order');
+eq(A.stripRemove(['a'], 5), ['a'], 'stripRemove out of range no-op');
+const combo = A.sanitizeCombo({name:' 朝早 ', cardIds:['d08','f08', 42, ''], apiKey:'SECRET'}, () => 'combo-test-1');
+eq(combo.cardIds, ['d08','f08'], 'combo keeps valid card ids only');
+ok(!('apiKey' in combo), 'combo drops unknown fields');
+const report = A.sanitizeReport({cardId:'fe01', cardYue:'新年快樂', suggestion:' 更好講法 ', token:'SECRET'}, () => 'report-test-1');
+eq(report.suggestion, '更好講法', 'report trims suggestion');
+ok(!('token' in report), 'report drops unknown fields');
+const reportsJson = A.buildReportsExport([report]);
+ok(!/SECRET/.test(reportsJson) && JSON.parse(reportsJson).reports.length === 1, 'reports export clean');
+const state2 = { customCards:[], favs:[], combos:[combo], reports:[report],
+  settings:{showLang:'both', bigFont:false, contrast:false, reduceMotion:false, rate:1} };
+const imported2 = A.parseImport(A.buildExport(state2), makeId);
+eq(imported2.combos.length, 1, 'export/import roundtrip combos');
+eq(imported2.reports.length, 1, 'export/import roundtrip reports');
+const legacy = A.parseImport(JSON.stringify({app:'homehelper-talk-cards-hk', customCards:[], favs:[]}), makeId);
+eq(legacy.combos, [], 'legacy backup without combos imports');
+eq(legacy.reports, [], 'legacy backup without reports imports');
+
 console.log('== version / update logic ==');
 ok(A.compareVersion('1.0.1','1.0.0') > 0, 'newer version detected');
 ok(A.compareVersion('1.0.0','1.0.0') === 0, 'same version');
@@ -85,6 +132,8 @@ console.log('== official links / no ads ==');
 ok(A.OFFICIAL_LINKS.length >= 3, 'official links present');
 ok(A.OFFICIAL_LINKS.every(l => /^https?:\/\/(www\.)?(fdh\.labour|labour|immd)\.gov\.hk\//.test(l.url)), 'official links are gov.hk https');
 ok(!/adsbygoogle|googlesyndication|doubleclick/i.test(html), 'no ad network code');
+for (const marker of ['faceWrap','rotate(180deg)','data-speak-slow','0.6','quickScroll','stripBar','reportCardSel','clm.html'])
+  ok(html.includes(marker), 'page contains feature marker ' + marker);
 ok(!/https?:\/\/(?!www\.fdh\.labour|www\.labour|www\.immd|github\.com|matthewksc1219\.github\.io)/.test(html.replace(/<!--[\s\S]*?-->/g,'')), 'no third-party requests in page');
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
