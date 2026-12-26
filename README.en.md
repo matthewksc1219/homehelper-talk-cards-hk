@@ -14,6 +14,7 @@ A daily-communication bridge between official handbooks and translator apps: no 
 - Sentence strip (Advanced): read several cards in order, save combos; 🐢 slow read-aloud for shadowing; translation reports stay on device, exportable as JSON
 - Cantonese Jyutping with tone numbers on every card (toggle, Jyutping search, optional in print); NGO resource links (verified official URLs)
 - Read aloud with built-in device voices (Cantonese zh-HK, Tagalog fil-PH, Bahasa id-ID; availability depends on the device)
+- ✍️ Type it and show it: when no card fits, type your own phrase, show it full-screen, read aloud / slow; last 10 typed phrases, deletable; no translation, never uploaded, not in exports. Copy card / copy text (copy only, never auto-sends)
 - Search, saved cards, recently used, custom cards (JSON export/import), print cards for the fridge door
 - Simple mode (big text/buttons) + Advanced mode (custom cards, settings); large text, high contrast, reduce motion, speech rate
 - Interface in Traditional Chinese / Simplified Chinese / English; first open needs a network, then works offline (PWA)

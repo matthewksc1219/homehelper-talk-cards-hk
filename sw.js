@@ -1,4 +1,4 @@
-const CACHE = 'homehelper-talk-cards-v2';
+const CACHE = 'homehelper-talk-cards-v3';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

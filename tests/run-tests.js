@@ -18,7 +18,7 @@ function eq(a, b, name) { ok(JSON.stringify(a) === JSON.stringify(b), name + ' (
 
 console.log('== content completeness ==');
 ok(A.CARDS.length >= 105, 'at least 105 cards, got ' + A.CARDS.length);
-eq(A.APP_VERSION, '1.2.0', 'version 1.2.0');
+eq(A.APP_VERSION, '1.3.0', 'version 1.3.0');
 const ids = new Set();
 for (const c of A.CARDS) {
   ok(!ids.has(c.id), 'unique id ' + c.id); ids.add(c.id);
@@ -139,6 +139,27 @@ eq(imported2.reports.length, 1, 'export/import roundtrip reports');
 const legacy = A.parseImport(JSON.stringify({app:'homehelper-talk-cards-hk', customCards:[], favs:[]}), makeId);
 eq(legacy.combos, [], 'legacy backup without combos imports');
 eq(legacy.reports, [], 'legacy backup without reports imports');
+
+console.log('== type-and-show / copy card ==');
+eq(A.sanitizeTyped({text:'  你好  ', lang:'tl'}), {text:'你好', lang:'tl'}, 'sanitizeTyped trims, keeps lang');
+eq(A.sanitizeTyped({text:'   ', lang:'yue'}), null, 'sanitizeTyped rejects empty');
+eq(A.sanitizeTyped({text:'hi', lang:'xx'}).lang, 'yue', 'sanitizeTyped bad lang falls back');
+eq(A.sanitizeTyped({text:'x'.repeat(400), lang:'en'}).text.length, 300, 'sanitizeTyped caps 300 chars');
+let typedList = A.addTyped([], '第一句', 'yue');
+typedList = A.addTyped(typedList, '第二句', 'tl');
+typedList = A.addTyped(typedList, '第一句', 'yue');
+eq(typedList.map(x => x.text), ['第一句','第二句'], 'addTyped dedupes and moves to front');
+let many = []; for (let i = 0; i < 15; i++) many = A.addTyped(many, '句' + i, 'yue');
+eq(many.length, A.TYPED_MAX, 'addTyped caps at TYPED_MAX');
+eq(A.addTyped([{text:'壞', lang:'zz'}, null, {text:''}], '', 'yue'), [{text:'壞', lang:'yue'}], 'addTyped cleans stored list');
+const copyTxt = A.buildCardCopyText({yue:'唔該', jp:'m4 goi1', tl:'Salamat', idn:'Terima kasih', en:'Thank you'}, true);
+ok(copyTxt.includes('廣東話：唔該') && copyTxt.includes('Jyutping：m4 goi1') && copyTxt.includes('Tagalog：Salamat'), 'copy text includes languages + jyutping');
+ok(!A.buildCardCopyText({yue:'唔該', jp:'m4 goi1'}, false).includes('Jyutping'), 'copy text can omit jyutping');
+eq(A.buildCardCopyText(null, true), '', 'copy text null-safe');
+const exportNoTyped = A.buildExport({customCards:[], favs:[], combos:[], reports:[], typed:[{text:'私人打字', lang:'yue'}], settings:{showLang:'both'}});
+ok(!exportNoTyped.includes('私人打字'), 'typed phrases never enter export');
+for (const marker of ['typeBox','typedInput','typedOverlay','typedBigText','showCopyBtn','data-typed-show'])
+  ok(html.includes(marker), 'page contains feature marker ' + marker);
 
 console.log('== version / update logic ==');
 ok(A.compareVersion('1.0.1','1.0.0') > 0, 'newer version detected');

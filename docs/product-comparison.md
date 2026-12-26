@@ -175,3 +175,26 @@ CC BY-NC-SA：非牟利、註明來源、衍生相同授權；商業使用須另
 
 ### 未取得匯總（v1.1 新增）
 iTranslate 分屏反向官方說明、香港訂閱價；Papago 離線語音、反向顯示；SayHi 官方停運聲明；HelperChoice 私隱細節、官方 App；Enrich 課程收費；MFMW 官方服務語言收費；TD Snap 香港售價、PCS 授權；LetMeTalk 維護狀態。日後引用先再核實，唔估。
+
+## v1.3 更新比較（2026-12-26 查閱）
+
+新查 Whisperr（家傭雙向即時語音翻譯：廣東話 iPhone／iPad／Android／Web、Tagalog、Indonesian，免費試用，官網明示唔係認證傳譯、合約醫療緊急唔好只靠即時翻譯）、
+PlainSpeak AAC（打字發聲、收藏短語、最近句子再講、Show it big 全屏大字、離線冇帳戶冇廣告）、
+Touch Voice（免費瀏覽器 AAC：收藏＋最近、離線副本、四級溝通程度）、
+East Asia Translator（US$8.99 離線短語冊，105 句九語言包括廣東話／Tagalog／Indonesian，冇嗰句就明講唔估譯文）。
+來源：https://whisperr.co/use-cases/domestic-helper-translator/ 、https://apppage.net/preview/com.wihoho.plainspeak 、
+https://touchvoiceacc.freedev.app/ 、https://capiteuniverse.com/products/east-asia-translator-app
+
+| 項目 | Whisperr | PlainSpeak／Touch Voice | East Asia Translator | 本程式 v1.3 |
+|---|---|---|---|---|
+| 自由表達 | 即時語音翻譯（要網絡／服務） | 打字發聲＋大字顯示 | 固定短語冊，冇就明講 | 打字俾對方睇（今批）：大字全屏＋朗讀，唔翻譯唔扮譯 |
+| 三語 | 廣東話（部分平台）／菲／印 | 英文為主／中英等 | 廣東話／菲／印等九語 | 廣東話／菲／印對照＋Jyutping |
+| 易用／雙模式 | 開 App 講 | AAC 板面分級 | 搜尋短語卡 | 一般大字＋進階；打字區兩模式都用到 |
+| 不同人士 | 未見長者 SEN 專門設計 | AAC 專科：大字、收藏、最近 | 通用 | 長者低識字大字高對比朗讀、雙向對等 |
+| 價格／私隱 | 免費試用，雲端即時翻譯 | 免費、離線、冇帳戶（PlainSpeak） | US$8.99、離線唔上傳 | 免費冇廣告 MIT、全本機，打字句唔入匯出檔 |
+| 平台 | iOS／Android／Web／桌面 | 手機／瀏覽器 | ZIP 下載 | GitHub Pages PWA（只上 GitHub，唔放 Cloudflare） |
+
+結論：缺口唔係再加即時翻譯（雲端、費用、譯錯風險、停運風險，Whisperr 自己都明示合約醫療緊急唔好只靠佢），
+係圖卡以外嘅自由表達。借 AAC「打字→大字顯示／發聲＋最近短語」模式做本機版，誠實標示唔翻譯。
+定位不變：官方手冊同翻譯 App 之間嘅日常溝通橋。建議平台維持 GitHub 倉庫／Pages。
+下一批可評估：打字句存做自訂圖卡一掣轉換（要用戶自己補譯文，唔自動譯）；更多母語仍按真人需求。

@@ -189,7 +189,17 @@ body.contrast .verify-badge{color:var(--accent2)}
   .quickrow{margin-bottom:8px}
   .quickscroll button{min-height:48px;padding:6px 14px}
 }
-@media print{ .quickrow,.stripbar{display:none!important} }
+.typebox{background:var(--surface);border:2px solid var(--accent);border-radius:var(--radius);padding:14px;margin:0 0 14px}
+.typebox summary{font-size:1.08em;font-weight:800;cursor:pointer;min-height:48px;display:flex;align-items:center}
+.typebox[open] summary{margin-bottom:6px}
+.typebox textarea{width:100%;resize:vertical;min-height:64px}
+.typectl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.typectl select{min-height:48px}
+.typeditem{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.typeditem .grow{flex:1;min-width:160px;overflow-wrap:anywhere;font-weight:700}
+.typedbig{font-size:2.4em;font-weight:800;line-height:1.35;overflow-wrap:anywhere;margin:18px 0}
+@media (max-width:520px){.typedbig{font-size:1.9em}.typebox{padding:12px}}
+@media print{ .quickrow,.stripbar,.typebox{display:none!important} }
 @media print{
   header,nav.bottom,.dirbar,.searchrow,.chips,.emergency-strip,.hero,.updatebar,.toast,.overlay,.noprint{display:none!important}
   body{background:#fff;font-size:14pt}
@@ -206,7 +216,7 @@ body.contrast .verify-badge{color:var(--accent2)}
   <img src="assets/icon.svg" alt="" width="40" height="40">
   <div class="titlebox">
     <h1 data-i18n="appName">家傭溝通圖卡</h1>
-    <p class="subtitle">HomeHelper Talk Cards HK · <span id="verLabel">v1.2.0</span></p>
+    <p class="subtitle">HomeHelper Talk Cards HK · <span id="verLabel">v1.3.0</span></p>
   </div>
   <div class="headctl">
     <div class="seg" role="group" aria-label="Language / 語言">
@@ -232,6 +242,28 @@ body.contrast .verify-badge{color:var(--accent2)}
       <span class="qlab" id="quickLabel" data-i18n="quickTitle">⚡ 快速回應</span>
       <div class="quickscroll" id="quickScroll" role="group" aria-labelledby="quickLabel"></div>
     </div>
+    <details class="typebox" id="typeBox">
+      <summary data-i18n="typeTitle">✍️ 打字俾對方睇</summary>
+      <p class="note" data-i18n="typeNote">圖卡冇你想講嗰句？自己打字，放大俾對方睇，或者讀出嚟。程式唔會翻譯，打咩就顯示咩；只存喺呢部裝置，唔會上傳，亦唔入匯出檔。</p>
+      <label class="sr-only" for="typedInput" data-i18n="typeLabel">打你想講嘅說話</label>
+      <textarea id="typedInput" rows="2" maxlength="300" data-i18n-ph="typePh" placeholder="例如：聽日我哋一齊去買餸，好唔好？"></textarea>
+      <div class="typectl">
+        <label for="typedLangSel" data-i18n="typeLang">朗讀語言</label>
+        <select id="typedLangSel">
+          <option value="yue">廣東話</option>
+          <option value="tl">Tagalog</option>
+          <option value="idn">Bahasa</option>
+          <option value="en">English</option>
+        </select>
+        <button type="button" class="btn primary" id="typedShowBtn" data-i18n="typeShow">放大俾對方睇</button>
+        <button type="button" class="btn" id="typedSpeakBtn" data-i18n="speak">讀出嚟</button>
+        <button type="button" class="btn" id="typedCopyBtn" data-i18n="copyText">複製文字</button>
+      </div>
+      <div id="typedList"></div>
+      <div class="btnrow" id="typedClearRow" hidden>
+        <button type="button" class="btn danger" id="typedClearBtn" data-i18n="typeClearAll">清除全部打字記錄</button>
+      </div>
+    </details>
     <div class="dirbar" id="dirBar" role="group"></div>
     <div class="searchrow">
       <label class="sr-only" for="searchInput" data-i18n="searchLabel">搜尋圖卡</label>
@@ -409,7 +441,7 @@ body.contrast .verify-badge{color:var(--accent2)}
       <h3 data-i18n="aboutOpen">開源</h3>
       <p><span data-i18n="aboutOpenBody">MIT 開源，免費，任何人都可以用。</span>
       <a href="https://github.com/matthewksc1219/homehelper-talk-cards-hk" target="_blank" rel="noopener">GitHub</a></p>
-      <p class="note"><span data-i18n="versionLabel">版本</span> <span id="verLabel2">1.2.0</span></p>
+      <p class="note"><span data-i18n="versionLabel">版本</span> <span id="verLabel2">1.3.0</span></p>
     </div>
   </section>
 </main>
@@ -441,6 +473,7 @@ body.contrast .verify-badge{color:var(--accent2)}
       <button type="button" class="btn" id="showFaceBtn">🔄 <span data-i18n="faceMode">面對面</span></button>
       <button type="button" class="btn" id="showStripBtn" hidden>🧩 <span data-i18n="addStrip">加入組句</span></button>
       <button type="button" class="btn" id="showFavBtn">☆ <span data-i18n="addFav">加入收藏</span></button>
+      <button type="button" class="btn" id="showCopyBtn">📋 <span data-i18n="copyCard">複製卡面</span></button>
       <button type="button" class="btn" id="showReportBtn" hidden data-i18n="reportThis">回報譯文</button>
       <button type="button" class="btn primary" id="showCloseBtn" data-i18n="close">閂返</button>
     </div>
@@ -469,6 +502,21 @@ body.contrast .verify-badge{color:var(--accent2)}
   </div>
 </div>
 
+<div class="overlay" id="typedOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="typedBigText">
+  <div class="showcard">
+    <div class="icon" aria-hidden="true">✍️</div>
+    <div class="langtag" id="typedBigLang"></div>
+    <div class="typedbig" id="typedBigText"></div>
+    <p class="note" data-i18n="typeNoTranslate">呢句係自己打嘅，程式冇翻譯。</p>
+    <div class="btnrow">
+      <button type="button" class="speak" id="typedBigSpeak">🔊 <span data-i18n="speak">讀出嚟</span></button>
+      <button type="button" class="speak slow" id="typedBigSlow">🐢 <span data-i18n="speakSlow">慢慢讀</span></button>
+      <button type="button" class="btn" id="typedBigCopy">📋 <span data-i18n="copyText">複製文字</span></button>
+      <button type="button" class="btn primary" id="typedBigClose" data-i18n="close">閂返</button>
+    </div>
+  </div>
+</div>
+
 <div class="updatebar" id="updateBar" hidden role="status">
   <strong data-i18n="updateTitle">有新版本</strong>
   <span id="updateNotes"></span>
@@ -484,7 +532,7 @@ body.contrast .verify-badge{color:var(--accent2)}
 <noscript><p style="padding:20px">請開啟 JavaScript 先用到圖卡。Please enable JavaScript.</p></noscript>
 <script id="app">
 'use strict';
-var APP_VERSION = '1.2.0';
+var APP_VERSION = '1.3.0';
 var CATS = [
   {id:'all', icon:'🌈'}, {id:'daily', icon:'🏠'}, {id:'food', icon:'🍚'},
   {id:'cleaning', icon:'🧹'}, {id:'care', icon:'🧸'}, {id:'health', icon:'🩺'},
@@ -679,6 +727,7 @@ var I18N = {
   ngoNote:'資料核實日期 2026-12-20。呢啲機構提供財務教育、權益支援、庇護轉介等服務；本程式只提供連結，唔提供法律意見。緊急情況請打 999。',
   trialTitle:'真人試用小任務（自願）',
   trialBody:'僱主同姐姐各試 5 分鐘：① 揀一張卡俾對方睇；② 撳朗讀同慢慢讀；③ 用面對面分屏傾一句；④ 用拼音搜尋（例：m goi）搵卡；⑤ 講一張你最想加嘅卡。回饋只問邊度唔明、邊句唔自然，唔收集對話內容，唔使留名。',
+  typeTitle:'✍️ 打字俾對方睇', typeNote:'圖卡冇你想講嗰句？自己打字，放大俾對方睇，或者讀出嚟。程式唔會翻譯，打咩就顯示咩；只存喺呢部裝置，唔會上傳，亦唔入匯出檔。', typeLabel:'打你想講嘅說話', typePh:'例如：聽日我哋一齊去買餸，好唔好？', typeLang:'朗讀語言', typeShow:'放大俾對方睇', typeNeedText:'請先打低你想講嘅說話', typeRecent:'最近打過（撳嚟再顯示）', typeDel:'刪除呢句', typeClearAll:'清除全部打字記錄', confirmClearTyped:'真係清除全部打字記錄？', typeNoTranslate:'呢句係自己打嘅，程式冇翻譯。', copyText:'複製文字', copyCard:'複製卡面', copied:'已複製，只複製唔會自動傳送；貼出前請睇一次', copyFail:'複製唔到，請長按文字自己複製',
   updateTitle:'有新版本', updateNow:'而家更新', updateLater:'稍後 7 日', updateSkip:'跳過呢版'
 },
 'zh-CN': {
@@ -747,6 +796,7 @@ var I18N = {
   ngoNote:'资料核实日期 2026-12-20。这些机构提供财务教育、权益支援、庇护转介等服务；本程式只提供连结，不提供法律意见。紧急情况请打 999。',
   trialTitle:'真人试用小任务（自愿）',
   trialBody:'雇主和姐姐各试 5 分钟：① 选一张卡给对方看；② 点朗读和慢慢读；③ 用面对面分屏讲一句；④ 用拼音搜寻（例：m goi）找卡；⑤ 说一张你最想加的卡。回馈只问哪里不明白、哪句不自然，不收集对话内容，不用留名。',
+  typeTitle:'✍️ 打字给对方看', typeNote:'图卡没有你想讲那句？自己打字，放大给对方看，或者读出来。程式不会翻译，打什么就显示什么；只存在这部装置，不会上传，也不入汇出档。', typeLabel:'打你想讲的说话', typePh:'例如：听日我哋一齐去买餸，好唔好？', typeLang:'朗读语言', typeShow:'放大给对方看', typeNeedText:'请先打下你想讲的说话', typeRecent:'最近打过（点来再显示）', typeDel:'删除这句', typeClearAll:'清除全部打字记录', confirmClearTyped:'真的清除全部打字记录？', typeNoTranslate:'这句是自己打的，程式没有翻译。', copyText:'复制文字', copyCard:'复制卡面', copied:'已复制，只复制不会自动传送；贴出前请看一次', copyFail:'复制不到，请长按文字自己复制',
   updateTitle:'有新版本', updateNow:'现在更新', updateLater:'稍后 7 日', updateSkip:'跳过这版'
 },
 'en': {
@@ -815,6 +865,7 @@ var I18N = {
   ngoNote:'Checked 2026-12-20. These organisations offer financial education, rights support and shelter referrals; this app only links to them and gives no legal advice. In an emergency call 999.',
   trialTitle:'Try-it tasks (voluntary)',
   trialBody:'Employer and helper, 5 minutes each: 1) pick a card and show it; 2) tap read-aloud and slow reading; 3) say one phrase face-to-face; 4) search by Jyutping (e.g. m goi); 5) name one card you wish existed. Feedback only asks what was unclear or unnatural — no conversations collected, no names needed.',
+  typeTitle:'✍️ Type it and show it', typeNote:'No card for what you want to say? Type it yourself, show it big, or have it read aloud. The app does not translate — it shows exactly what you typed. Stored only on this device, never uploaded, and not included in exports.', typeLabel:'Type what you want to say', typePh:'For example: Shall we go to the market together tomorrow?', typeLang:'Reading language', typeShow:'Show it big', typeNeedText:'Please type what you want to say first', typeRecent:'Recently typed (tap to show again)', typeDel:'Delete this phrase', typeClearAll:'Clear all typed phrases', confirmClearTyped:'Clear all typed phrases?', typeNoTranslate:'You typed this yourself; the app did not translate it.', copyText:'Copy text', copyCard:'Copy card', copied:'Copied. Copying never sends anything — please check before pasting', copyFail:'Could not copy. Please long-press the text to copy it yourself',
   updateTitle:'New version available', updateNow:'Update now', updateLater:'Remind in 7 days', updateSkip:'Skip this version'
 }
 };
@@ -923,6 +974,30 @@ function parseImport(text, makeId){
   return { customCards: cards, favs: favs, combos: combos, reports: reports,
     settings: (data.settings && typeof data.settings === 'object') ? data.settings : {} };
 }
+var TYPED_MAX = 10, TYPED_LANGS = ['yue','tl','idn','en'];
+function sanitizeTyped(t){
+  if (!t || typeof t !== 'object') return null;
+  var text = String(t.text || '').trim().slice(0, 300);
+  if (!text) return null;
+  return { text: text, lang: TYPED_LANGS.indexOf(t.lang) >= 0 ? t.lang : 'yue' };
+}
+function addTyped(list, text, lang){
+  var item = sanitizeTyped({text: text, lang: lang});
+  var out = (Array.isArray(list) ? list : []).map(sanitizeTyped).filter(Boolean);
+  if (!item) return out.slice(0, TYPED_MAX);
+  out = out.filter(function(x){ return !(x.text === item.text && x.lang === item.lang); });
+  return [item].concat(out).slice(0, TYPED_MAX);
+}
+function buildCardCopyText(card, includeJp){
+  if (!card) return '';
+  var lines = [];
+  if (card.yue) lines.push('廣東話：' + card.yue);
+  if (includeJp && card.jp) lines.push('Jyutping：' + card.jp);
+  if (card.tl) lines.push('Tagalog：' + card.tl);
+  if (card.idn) lines.push('Bahasa Indonesia：' + card.idn);
+  if (card.en) lines.push('English：' + card.en);
+  return lines.join('\n');
+}
 function compareVersion(a, b){
   var pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
   for (var i = 0; i < 3; i++){ var d = (pa[i]||0) - (pb[i]||0); if (d) return d; }
@@ -935,6 +1010,7 @@ if (typeof module !== 'undefined' && module.exports){
     sanitizeCombo: sanitizeCombo, sanitizeReport: sanitizeReport, buildReportsExport: buildReportsExport,
     OFFICIAL_LINKS: OFFICIAL_LINKS, NGO_LINKS: NGO_LINKS, normJp: normJp, filterCards: filterCards, validateCustomCard: validateCustomCard,
     sanitizeCustom: sanitizeCustom, buildExport: buildExport, parseImport: parseImport,
+    TYPED_MAX: TYPED_MAX, sanitizeTyped: sanitizeTyped, addTyped: addTyped, buildCardCopyText: buildCardCopyText,
     compareVersion: compareVersion, shouldCheckUpdate: shouldCheckUpdate };
 }
 </script>
@@ -952,7 +1028,7 @@ var state = {
   customCards: load('customCards', []),
   settings: Object.assign({showLang:'both', bigFont:false, contrast:false, reduceMotion:false, rate:1, showJyutping:true, printJyutping:true}, load('settings', {})),
   strip: load('strip', []), combos: load('combos', []), reports: load('reports', []),
-  stripLang: load('stripLang', 'yue'),
+  stripLang: load('stripLang', 'yue'), typed: load('typed', []), typedLang: load('typedLang', 'yue'), typedCurrent: null,
   face: { on:false, lang:'tl', swapped:false }, isQuick: false, speakingStrip: false,
   editingId: null, currentCard: null
 };
@@ -1069,6 +1145,54 @@ function speakStrip(){
     speak(c[kind] || c.yue, c[kind] ? kind : 'yue', null, next);
   })();
 }
+function copyText(text){
+  function done(){ toast(t('copied')); }
+  function fail(){ toast(t('copyFail')); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fail); return;
+  }
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var okCopy = document.execCommand && document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (okCopy) done(); else fail();
+  }catch(e){ fail(); }
+}
+function renderTyped(){
+  state.typed = (Array.isArray(state.typed) ? state.typed : []).map(sanitizeTyped).filter(Boolean).slice(0, TYPED_MAX);
+  $('typedLangSel').value = TYPED_LANGS.indexOf(state.typedLang) >= 0 ? state.typedLang : 'yue';
+  $('typedList').innerHTML = state.typed.length
+    ? '<p class="note">' + esc(t('typeRecent')) + '</p>' + state.typed.map(function(x, i){
+        return '<div class="typeditem"><button type="button" class="btn grow" data-typed-show="' + i + '" style="text-align:left">'
+          + esc(x.text) + ' <span class="note">(' + esc(LANG_NAME[x.lang] || x.lang) + ')</span></button>'
+          + '<button type="button" class="btn danger" data-typed-del="' + i + '" aria-label="' + esc(t('typeDel')) + ': ' + esc(x.text) + '">✕</button></div>';
+      }).join('')
+    : '';
+  $('typedClearRow').hidden = state.typed.length === 0;
+}
+function rememberTyped(text, lang){
+  state.typed = addTyped(state.typed, text, lang);
+  save('typed', state.typed); renderTyped();
+}
+function openTyped(text, lang){
+  var item = sanitizeTyped({text: text, lang: lang});
+  if (!item){ toast(t('typeNeedText')); $('typeBox').open = true; $('typedInput').focus(); return; }
+  state.typedCurrent = item;
+  rememberTyped(item.text, item.lang);
+  $('typedBigText').textContent = item.text;
+  $('typedBigText').lang = SPEECH_LANG[item.lang] || 'zh-HK';
+  $('typedBigLang').textContent = LANG_NAME[item.lang] || item.lang;
+  lastFocus = document.activeElement;
+  $('typedOverlay').hidden = false;
+  $('typedBigClose').focus();
+}
+function closeTyped(){
+  $('typedOverlay').hidden = true;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
 function renderDirBar(){
   var dirs = [['all','dirAll'],['employer','dirEmployer'],['helper','dirHelper']];
   $('dirBar').innerHTML = dirs.map(function(d){
@@ -1147,7 +1271,7 @@ function applySettings(){
 function renderAll(){
   applyI18n(); applySettings(); renderDirBar(); renderChips(); renderEmergency(); renderQuick();
   renderCards(); renderFavRecent(); renderCustomList(); renderOfficial(); renderNav();
-  renderStrip(); renderReports();
+  renderStrip(); renderReports(); renderTyped();
 }
 function showView(view){
   state.view = view;
@@ -1246,6 +1370,10 @@ function closeCard(){
 
 /* ---------- events ---------- */
 document.addEventListener('click', function(e){
+  var typedShow = e.target.closest('[data-typed-show]');
+  if (typedShow){ var ti = state.typed[Number(typedShow.getAttribute('data-typed-show'))]; if (ti) openTyped(ti.text, ti.lang); return; }
+  var typedDel = e.target.closest('[data-typed-del]');
+  if (typedDel){ state.typed.splice(Number(typedDel.getAttribute('data-typed-del')), 1); save('typed', state.typed); renderTyped(); toast(t('deleted')); return; }
   var cardBtn = e.target.closest('[data-card]');
   if (cardBtn){ openCard(cardBtn.getAttribute('data-card')); return; }
   var quickBtn = e.target.closest('[data-quick]');
@@ -1318,6 +1446,29 @@ document.addEventListener('click', function(e){
     renderAll(); toast(t('deleted')); return;
   }
 });
+$('typedLangSel').addEventListener('change', function(e){ state.typedLang = e.target.value; save('typedLang', state.typedLang); });
+$('typedShowBtn').addEventListener('click', function(){ openTyped($('typedInput').value, $('typedLangSel').value); });
+$('typedSpeakBtn').addEventListener('click', function(){
+  var item = sanitizeTyped({text: $('typedInput').value, lang: $('typedLangSel').value});
+  if (!item){ toast(t('typeNeedText')); $('typeBox').open = true; $('typedInput').focus(); return; }
+  rememberTyped(item.text, item.lang); speak(item.text, item.lang);
+});
+$('typedCopyBtn').addEventListener('click', function(){
+  var text = $('typedInput').value.trim();
+  if (!text){ toast(t('typeNeedText')); $('typeBox').open = true; $('typedInput').focus(); return; }
+  copyText(text);
+});
+$('typedClearBtn').addEventListener('click', function(){
+  if (!confirm(t('confirmClearTyped'))) return;
+  state.typed = []; save('typed', state.typed); renderTyped(); toast(t('deleted'));
+});
+$('typedBigClose').addEventListener('click', closeTyped);
+$('typedBigSpeak').addEventListener('click', function(){ if (state.typedCurrent) speak(state.typedCurrent.text, state.typedCurrent.lang); });
+$('typedBigSlow').addEventListener('click', function(){ if (state.typedCurrent) speak(state.typedCurrent.text, state.typedCurrent.lang, 0.6); });
+$('typedBigCopy').addEventListener('click', function(){ if (state.typedCurrent) copyText(state.typedCurrent.text); });
+$('showCopyBtn').addEventListener('click', function(){
+  if (state.currentCard) copyText(buildCardCopyText(state.currentCard, state.settings.showJyutping !== false));
+});
 $('searchInput').addEventListener('input', function(e){ state.query = e.target.value; renderCards(); });
 $('showCloseBtn').addEventListener('click', closeCard);
 $('showFavBtn').addEventListener('click', function(){
@@ -1388,6 +1539,7 @@ $('reportExportBtn').addEventListener('click', function(){
   toast(t('reportExported'));
 });
 document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && !$('typedOverlay').hidden){ closeTyped(); return; }
   if (e.key === 'Escape' && !$('showOverlay').hidden){
     if (state.face.on){ exitFace(); $('showFaceBtn').focus(); }
     else closeCard();
@@ -1506,6 +1658,13 @@ function runAutotest(){
   openCard('emg-999');
   ok(!$('showOverlay').hidden && $('showYue').textContent.length > 0, 'overlay opens');
   closeCard();
+  ok(!!$('typeBox') && !!$('typedInput') && !!$('showCopyBtn'), 'type-and-show + copy card present');
+  var typedBefore = state.typed.slice();
+  openTyped('  聽日一齊買餸  ', 'yue');
+  ok(!$('typedOverlay').hidden && $('typedBigText').textContent === '聽日一齊買餸', 'typed overlay shows exact text, no translation');
+  closeTyped();
+  state.typed = typedBefore; save('typed', state.typed); renderTyped();
+  ok(buildCardCopyText(findCard('emg-999'), true).indexOf('999') >= 0, 'card copy text built');
   showView('fav'); ok(!$('view-fav').hidden, 'fav view');
   showView('cards');
   var pre = document.createElement('pre'); pre.id = 'autotest-results';
